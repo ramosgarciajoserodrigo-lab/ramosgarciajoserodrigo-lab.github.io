@@ -3,12 +3,15 @@
 Industrial & Systems Engineering student at Tecnológico de Monterrey.
 Interactive pages for industry projects developed with partner companies.
 
+**Portfolio:** [ramosgarciajoserodrigo-lab.github.io](https://ramosgarciajoserodrigo-lab.github.io/)
+
 ## Projects
 
 | Project | Partner | Focus |
 |---|---|---|
 | [Closed-Loop Training & Audit System](https://ramosgarciajoserodrigo-lab.github.io/traffic-light/) | Traffic Light | Soft Systems Methodology, competency matrix, training design, KPIs |
 | [Predicting Electric Arc Furnace Energy Use](https://ramosgarciajoserodrigo-lab.github.io/ternium/) | Ternium | Statistics, machine learning (Random Forest), data-leakage control, scenario simulation |
+| [Camera Quality Inspection with an Accessible Dashboard](https://ramosgarciajoserodrigo-lab.github.io/cinia/) | CINIA | Computer vision (OpenCV), MQTT, Node-RED dashboard configuration, accessibility |
 
 All pages are academic work. They contain no confidential company data; examples use fictitious or synthetic data.
 

@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head><script>/* perf: cap JS animations at ~30 fps */(function(){var R=window.requestAnimationFrame,C=window.cancelAnimationFrame;if(!R||window.__fpsCap)return;window.__fpsCap=1;var Q={},n=0,last=0,on=false;function tick(t){on=false;if(t-last<31){on=true;R(tick);return;}last=t;var q=Q;Q={};for(var k in q)if(q.hasOwnProperty(k)){try{q[k](t);}catch(e){setTimeout(function(){throw e;});}}}window.requestAnimationFrame=function(cb){n++;Q[n]=cb;if(!on){on=true;R(tick);}return n;};window.cancelAnimationFrame=function(id){delete Q[id];};})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CINIA · Vision inspection station · José Rodrigo Ramos</title>
+<meta name="description" content="Academic industry project with CINIA: a low-cost computer-vision station and an accessible Node-RED dashboard to check part dimensions in 1–2 seconds.">
+<meta property="og:title" content="CINIA · Vision inspection station">
+<meta property="og:description" content="Computer vision + MQTT + an accessible Node-RED dashboard. Interactive demo of the dashboard I configured.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ramosgarciajoserodrigo-lab.github.io/cinia/">
+<meta property="og:image" content="https://ramosgarciajoserodrigo-lab.github.io/cinia/og.jpg?v=2">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Checking a part with a camera in 1–2 seconds · CINIA project · José Rodrigo Ramos García">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ramosgarciajoserodrigo-lab.github.io/cinia/og.jpg?v=2">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>(function(){var t,l;try{t=localStorage.getItem("theme");l=localStorage.getItem("lang")}catch(e){}if(t!=="light"&&t!=="dark")t="dark";document.documentElement.setAttribute("data-theme",t);if(l==="es")document.documentElement.lang="es";})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0a0b10;--bg-2:#0e1017;--panel:#12151e;--panel-2:#181c27;--line:#242938;--line-2:#323849;--fg:#f1eee8;--fg-2:#bcc0ca;--fg-3:#8a8fa0;--amber:#ff4d63;--melt:#ff7a2f;--arc:#7fd3ff;--ok:#4fd89b;--bad:#ff6b5e;
+  --head:"Space Grotesk","Inter",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+html[data-theme="light"]{--bg:#f6f5f1;--bg-2:#eeece6;--panel:#ffffff;--panel-2:#f3f1ec;--line:#e2ded5;--line-2:#d1ccc1;--fg:#15171e;--fg-2:#3f4452;--fg-3:#5b606e;--amber:#c0203b;--melt:#b8460f;--arc:#136f8a;--ok:#127a4c;--bad:#c2331f;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+/* header */
+.top{display:none;position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--head);font-weight:700;font-size:16px}
+.brand svg{width:24px;height:24px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav a.back{font-size:14px;color:var(--fg-2);text-decoration:none;margin-right:6px}
+.nav a.back:hover{color:var(--amber)}
+.tb{height:36px;min-width:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--panel);color:var(--fg-2);font:600 13px var(--body);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.tb:hover{border-color:var(--amber);color:var(--fg)}
+.tb svg{width:16px;height:16px}
+/* sections */
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.k{font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+h1{font-family:var(--head);font-weight:700;font-size:clamp(34px,5.4vw,58px);line-height:1.03;letter-spacing:-.025em;margin:12px 0 16px}
+h1 em,h2 em{font-style:normal;color:var(--amber)}
+.nw{white-space:nowrap}
+h2{font-family:var(--head);font-weight:700;font-size:clamp(26px,3.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin:8px 0 12px}
+h3{font-family:var(--head);font-weight:700;font-size:19px;margin:0 0 6px}
+p{line-height:1.65;color:var(--fg-2);margin:0 0 12px}
+.lead{font-size:18.5px;max-width:780px}
+.sub{font-size:16px;max-width:760px}
+.hero{padding:44px 0 48px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:center}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.tag{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line-2);color:var(--fg-2);background:var(--panel)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:30px}
+.stat{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.stat b{display:block;font-family:var(--head);font-size:28px;color:var(--fg)}
+.stat span{font-size:13px;color:var(--fg-3)}
+.stat.lit{border-color:color-mix(in srgb,var(--amber) 55%,transparent)}
+.stat.lit b{color:var(--amber)}
+.ill{border-radius:20px;border:1px solid var(--line-2);background:linear-gradient(180deg,#121520,#0a0b10);overflow:hidden}
+.ill svg{display:block;width:100%;height:auto}
+.cap{font-size:12.5px;color:var(--fg-3);margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.card p{font-size:15px;margin:0}
+.card .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;margin-bottom:12px;background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber)}
+.card .ic svg{width:20px;height:20px}
+/* architecture */
+.arch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch;margin-top:22px}
+.ab{position:relative;padding:14px;border-radius:14px;border:1px solid var(--line-2);background:var(--panel)}
+.ab b{display:block;font-size:14.5px;margin:6px 0 4px}
+.ab small{display:block;font-size:12.5px;color:var(--fg-3);line-height:1.45}
+.ab .n{font-size:11.5px;font-weight:600;letter-spacing:.1em;color:var(--fg-3)}
+.ab.mine{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 8%,var(--panel))}
+.ab.mine .n{color:var(--amber)}
+.ab:not(:last-child):after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:2px;background:var(--line-2)}
+.mine-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;color:#140c04;background:var(--amber);border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+html[data-theme="light"] .mine-badge{color:#fff}
+/* ===== demo (always dark, like an operator screen) ===== */
+.demo{--bg:#0a0b10;--panel:#11141c;--panel-2:#171b25;--line:#232838;--line-2:#323849;--fg:#f1eee8;--fg-2:#bcc0ca;--fg-3:#7d8294;--ok:#3fe08f;--bad:#ff5c50;--amber:#ff4d63;--arc:#5cc8ff;
+  margin-top:22px;border-radius:22px;border:1px solid #2b3142;background:#07080c;color:var(--fg);padding:16px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.demo p{color:var(--fg-2)}
+.d-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 4px 12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.d-title{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14.5px}
+.d-title i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.d-note{font-size:12px;color:var(--fg-3)}
+.d-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.pn{border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:12px;min-width:0}
+.d-grid>*,.d-row>*{min-width:0}
+.pn h4{margin:0 0 10px;font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+.cam{position:relative;border-radius:10px;overflow:hidden;background:#000;border:1px solid #1e3a5f}
+.cam svg{display:block;width:100%;height:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:6px;background:#141824;color:#a9b0c2;font-variant-numeric:tabular-nums}
+.chip.st{font-weight:700}
+.place{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pb{flex:1 1 auto;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--fg);font:600 13px var(--body);cursor:pointer}
+.pb:hover{border-color:var(--arc)}
+.pb[aria-pressed="true"]{border-color:var(--arc);background:color-mix(in srgb,var(--arc) 16%,var(--panel-2))}
+.res{border-radius:12px;padding:14px;text-align:center;border:2px solid #444;transition:background .3s,border-color .3s}
+.res .big{font-family:var(--head);font-size:30px;font-weight:700;letter-spacing:.04em}
+.res .sm{font-size:12px;color:var(--fg-3);margin-top:4px;font-variant-numeric:tabular-nums}
+.res.ok{background:linear-gradient(135deg,#0d3320,#0a140e);border-color:#18b866}.res.ok .big{color:var(--ok)}
+.res.bad{background:linear-gradient(135deg,#3a1110,#160909);border-color:#d23a2e}.res.bad .big{color:var(--bad)}
+.res.none{background:#11131a;border-color:#333a4a}.res.none .big{color:#8a90a2}
+.conf{margin-top:10px}.conf .tr{height:7px;border-radius:4px;background:#0b0d12;overflow:hidden}.conf .tr i{display:block;height:100%;width:0;border-radius:4px;transition:width .4s}
+.defect{margin-top:8px;font-size:12px;color:#ff8a80;min-height:16px}
+.crit{list-style:none;margin:0;padding:0}
+.crit li{display:flex;justify-content:space-between;align-items:center;padding:6px 9px;margin-bottom:5px;border-radius:7px;font-size:12px;color:#aab0c0;background:#151a24;border:1px solid #1f2533}
+.crit li.y{background:#0e2016;border-color:#1a4026}.crit li.n{background:#22100f;border-color:#43201d}
+.crit li b{font-size:14px}.crit li.y b{color:var(--ok)}.crit li.n b{color:var(--bad)}
+.inspect{width:100%;min-height:64px;margin-top:12px;border:0;border-radius:14px;background:var(--arc);color:#04121c;font:800 19px var(--head);letter-spacing:.06em;cursor:pointer;box-shadow:0 10px 24px -12px rgba(92,200,255,.7);transition:transform .1s,filter .2s}
+.inspect:hover{filter:brightness(1.07)}.inspect:active{transform:scale(.98)}
+.status{margin-top:8px;font-size:12.5px;min-height:18px;color:var(--fg-3);text-align:center}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}.status.warn{color:var(--amber)}
+.d-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-top:14px}
+table.hist{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.hist th{text-align:left;color:var(--fg-3);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.hist td{padding:6px 8px;color:#aab0c0;border-bottom:1px solid #141822}
+.hist td .r{display:inline-block;padding:1px 8px;border-radius:4px;font-weight:700;font-size:11px}
+.hist td .r.ok{background:#0d3320;color:var(--ok)}.hist td .r.bad{background:#330d0d;color:var(--bad)}
+.hist .empty td{text-align:center;color:#4b5164;padding:18px}
+.histbox{max-height:230px;overflow:auto}
+@media (max-width:560px){.hist th:nth-child(1),.hist td:nth-child(1){display:none}}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kp div{border-radius:10px;background:#141824;padding:10px;text-align:center}
+.kp b{display:block;font-family:var(--head);font-size:24px}
+.kp span{font-size:11.5px;color:var(--fg-3)}
+.gauge{display:block;margin:8px auto 0;width:170px;height:auto}
+.trend{display:block;width:100%;height:70px;margin-top:6px}
+.ctrl{display:flex;gap:8px;margin-top:10px}
+.ctrl button{flex:1;min-height:36px;border-radius:9px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--fg-2);font:600 12.5px var(--body);cursor:pointer}
+.ctrl button:hover{border-color:var(--amber);color:var(--fg)}
+.toast{position:absolute;right:16px;top:16px;max-width:280px;padding:10px 12px;border-radius:10px;background:#2a0d0b;border:1px solid #7a2a24;color:#ffb4ac;font-size:12.5px;line-height:1.45;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none;z-index:3}
+.toast.on{opacity:1;transform:none}
+.demo-wrap{position:relative}
+/* flow */
+.flow{margin-top:22px;border-radius:18px;border:1px solid var(--line-2);background:var(--panel);padding:14px}
+.flow svg{display:block;width:100%;height:auto}
+.flow-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.flow-hint{display:none;font-size:12px;color:var(--fg-3);margin:0 0 8px}
+@media (max-width:760px){.flow svg{width:820px}.flow-hint{display:block}}
+.flow .node{cursor:pointer}
+.flow .node rect{transition:stroke .2s,fill .2s}
+.flow .node:hover rect,.flow .node.sel rect{stroke:var(--amber);stroke-width:2}
+.finfo{margin-top:12px;padding:14px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);min-height:84px}
+.finfo b{display:block;margin-bottom:4px}
+.finfo p{margin:0;font-size:14.5px}
+/* role */
+.role{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.role ul{margin:0;padding-left:18px;color:var(--fg-2);line-height:1.7}
+.role li b{color:var(--fg)}
+.foot{padding:26px 0 40px;font-size:13px;color:var(--fg-3);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot a{color:var(--fg-2)}
+
+
+/* ===== hero v2 (same layout as Traffic Light / Ternium) ===== */
+.hero{position:relative;overflow:hidden;min-height:560px;display:flex;align-items:flex-end;padding:120px 0 44px;isolation:isolate;border-bottom:0}
+.hero .scene{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(7,10,18,.92) 0%,rgba(7,10,18,.7) 38%,rgba(7,10,18,0) 70%),linear-gradient(0deg,var(--bg) 0%,rgba(7,10,18,0) 30%)}
+html[data-theme="light"] .hero:after{background:linear-gradient(90deg,rgba(246,245,241,.95) 0%,rgba(246,245,241,.74) 38%,rgba(246,245,241,0) 70%),linear-gradient(0deg,var(--bg) 0%,rgba(246,245,241,0) 30%)}
+.hero .wrap{width:100%}
+.hero h1{font-size:clamp(38px,6.2vw,70px);font-weight:700;letter-spacing:-.02em;margin:14px 0 16px;max-width:13ch;line-height:1.02}
+.hero .k{font-size:13px;letter-spacing:.18em}
+.hero .lead{max-width:54ch}
+.hero .stats{margin-top:34px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--fg-3);margin-top:18px;max-width:620px}
+.scene *{transition:fill .9s ease,stroke .9s ease,opacity .9s ease,stop-color .9s ease}
+.scene .d-only{opacity:0}.scene .n-only{opacity:1}
+html[data-theme="light"] .scene .d-only{opacity:1}
+html[data-theme="light"] .scene .n-only{opacity:0}
+.h-win{fill:#0b1428;stroke:#18223a}.h-mull{fill:#141c2e}
+.h-metal{fill:#1c2232}.h-camtop{fill:#262d40}.h-cam{fill:#151a26;stroke:#323a50;stroke-width:2}
+.h-andon{fill:#11151f;stroke:#2a3245}.h-off{fill:#2a2f3a}
+.h-roll{fill:#252c3d;stroke:#323a50}.h-beltline{stroke:#3a4258;stroke-width:3;stroke-dasharray:18 12;animation:hbelt 1.2s linear infinite}
+.h-floor{fill:#070a12}
+.hp-body{fill:#ffb547}.hp-hole{fill:#0b0e16}
+.dust{fill:#cfeaff;opacity:0;animation:dust 6s linear infinite}
+@keyframes dust{0%{opacity:0;transform:translateY(0)}20%{opacity:.8}100%{opacity:0;transform:translateY(-70px)}}
+@keyframes hbelt{to{stroke-dashoffset:-30}}
+.ring{animation:ring 2.4s ease-in-out infinite}
+@keyframes ring{50%{opacity:.45}}
+.rec{animation:rec 1.2s steps(1) infinite}@keyframes rec{50%{opacity:.15}}
+.h-cone{animation:cone 4s ease-in-out infinite}@keyframes cone{50%{opacity:.75}}
+/* 12 s cycle: part A (PASS) then part B (FAIL) */
+.hpart{transform:translateX(420px);opacity:0}
+.hpart.pa{animation:hpa 12s cubic-bezier(.45,.05,.3,1) infinite}
+.hpart.pb{animation:hpa 12s cubic-bezier(.45,.05,.3,1) infinite;animation-delay:-6s}
+@keyframes hpa{0%{transform:translateX(480px);opacity:0}4%{opacity:1}20%,40%{transform:translateX(880px);opacity:1}49%{transform:translateX(1290px);opacity:1}50%,100%{transform:translateX(1290px);opacity:0}}
+.hud{opacity:0}
+.hud.ok{animation:hudok 12s linear infinite}
+.hud.bad{animation:hudok 12s linear infinite;animation-delay:-6s}
+@keyframes hudok{0%,23%{opacity:0}25%,40%{opacity:1}43%,100%{opacity:0}}
+.lamp-ok{fill:#4fd89b;opacity:.15;animation:lok 12s steps(1) infinite}
+.lamp-bad{fill:#ff6b5e;opacity:.15;animation:lok 12s steps(1) infinite;animation-delay:-6s}
+@keyframes lok{0%{opacity:.15}24%{opacity:1}43%{opacity:.15}}
+.h-scan{opacity:0;animation:hscan 6s linear infinite}
+@keyframes hscan{0%,18%{opacity:0;transform:translateY(0)}20%{opacity:.7}38%{opacity:.7;transform:translateY(250px)}40%,100%{opacity:0;transform:translateY(250px)}}
+.hud-card{fill:rgba(7,10,18,.85);stroke:#2a3245}
+.hud-v{font:800 17px "Space Grotesk",var(--head);letter-spacing:.06em}.hud-v.ok{fill:#4fd89b}.hud-v.bad{fill:#ff6b5e}
+.hud-t{font:600 10.5px ui-monospace,Menlo,monospace;fill:#9aa3b8;letter-spacing:.04em}
+.d-beam{animation:dbeam 6s ease-in-out infinite}@keyframes dbeam{50%{opacity:.2}}
+/* day */
+html[data-theme="light"] .scene stop[stop-color="#05070e"]{stop-color:#e9eef3}
+html[data-theme="light"] .scene stop[stop-color="#0b1020"]{stop-color:#dbe2ea}
+html[data-theme="light"] .scene stop[stop-color="#070a12"]{stop-color:#cfd6de}
+html[data-theme="light"] .scene .h-redglow{opacity:.35}
+html[data-theme="light"] .scene .h-win{fill:#cfd8e2;stroke:#aeb9c6}
+html[data-theme="light"] .scene .h-metal{fill:#7b8696}
+html[data-theme="light"] .scene .h-cam{fill:#3a4252;stroke:#59636f}
+html[data-theme="light"] .scene .h-camtop{fill:#4b5464}
+html[data-theme="light"] .scene .h-andon{fill:#3a4252}
+html[data-theme="light"] .scene stop[stop-color="#1a2030"]{stop-color:#6b7584}
+html[data-theme="light"] .scene stop[stop-color="#121725"]{stop-color:#59636f}
+html[data-theme="light"] .scene .h-roll{fill:#4b5464;stroke:#3f4754}
+html[data-theme="light"] .scene .h-beltline{stroke:#2f3642}
+html[data-theme="light"] .scene .h-floor{fill:#c4ccd5}
+html[data-theme="light"] .scene .hp-body{fill:#e39a1f}
+html[data-theme="light"] .scene .h-cone{animation:none;opacity:.45}
+html[data-theme="light"] .scene .dust{display:none}
+html[data-theme="light"] .scene .hud-card{fill:rgba(255,255,255,.95);stroke:#cfd6de}
+html[data-theme="light"] .scene .hud-t{fill:#4a5060}
+html[data-theme="light"] .scene .hud-v.ok{fill:#127a4c}
+html[data-theme="light"] .scene .hud-v.bad{fill:#c2331f}
+@media (max-width:760px){
+  .hero{min-height:0;padding-top:300px}
+  .hero .scene{height:360px;bottom:auto}
+  .hero:after{background:linear-gradient(180deg,rgba(7,10,18,0) 0,rgba(7,10,18,0) 200px,var(--bg) 350px)}
+  html[data-theme="light"] .hero:after{background:linear-gradient(180deg,rgba(246,245,241,0) 0,rgba(246,245,241,0) 200px,var(--bg) 350px)}
+}
+
+/* station illustration: night + day */
+.ill-fig{margin:26px auto 0;max-width:760px}
+html[data-theme="light"] .ill{background:linear-gradient(180deg,#f4f6f9,#dde3ea);border-color:var(--line-2)}
+html[data-theme="light"] .ill stop[stop-color="#1b2030"]{stop-color:#c3cbd5}
+html[data-theme="light"] .ill stop[stop-color="#121521"]{stop-color:#aab4c0}
+html[data-theme="light"] .ill [fill="#0d1018"]{fill:#8d97a4}
+html[data-theme="light"] .ill [fill="#262c3d"],html[data-theme="light"] .ill [fill="#2c3346"],html[data-theme="light"] .ill [fill="#2a3144"]{fill:#7b8696}
+html[data-theme="light"] .ill g[font-family] text{fill:#3f4452}
+html[data-theme="light"] .ill g[font-family] text[fill="#6c7285"]{fill:#5b606e}
+html[data-theme="light"] .ill [fill="#fff6d8"]{fill:#ffd36b}
+/* flow diagram themed */
+.flow .node rect:first-child{fill:var(--panel-2);stroke:var(--line-2)}
+.flow .node text{fill:var(--fg)}
+.flow svg>text,.flow svg tspan{fill:var(--fg-3)}
+
+/* floating nav (same as Traffic Light / Ternium, CINIA red) */
+/* Nav */
+.back-home{position:fixed;z-index:60;top:calc(14px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px));display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(7,10,18,.82);backdrop-filter:blur(8px);border:1px solid #ff4d63;color:#ff4d63;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.45);transition:transform .2s,background .2s}
+.back-home:hover,.back-home:focus-visible{transform:translateX(-3px);background:#ff4d63;color:#1a0408;outline:none}
+.tr{position:fixed;z-index:60;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));display:flex;align-items:center;gap:10px}
+.lng{position:relative;display:inline-flex;padding:3px;border-radius:999px;background:rgba(7,10,18,.82);backdrop-filter:blur(8px);border:1px solid #ff4d63;cursor:pointer;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:600}
+.lng span{padding:5px 10px;border-radius:999px;color:var(--fg-2);transition:background .2s,color .2s}
+html[lang="en"] .lng span[data-l="en"],html[lang="es"] .lng span[data-l="es"]{background:#ff4d63;color:#1a0408}
+.lng:focus-visible{outline:2px solid #ff4d63;outline-offset:2px}
+.idx{position:relative;flex:none}
+.idx-b{display:inline-flex;align-items:center;gap:7px;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:600;color:#1a0408;background:#ff4d63;border:0;border-radius:8px;padding:7px 11px;cursor:pointer;transition:filter .2s;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.idx-b:hover{filter:brightness(1.08)}
+.idx-b:focus-visible{outline:2px solid #f3efe6;outline-offset:2px}
+.idx-b svg{width:15px;height:15px}
+.idx-b .chev{width:12px;height:12px;transition:transform .2s}
+.idx.open .idx-b .chev{transform:rotate(180deg)}
+.idx-p{display:none;position:absolute;right:0;top:calc(100% + 10px);min-width:230px;max-height:calc(100vh - 90px);overflow:auto;background:#11131b;border:1px solid #2a2f3d;border-radius:14px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.idx.open .idx-p{display:block;animation:idxin .18s ease-out}
+.idx-p .il{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:#7d8597;padding:6px 10px 8px}
+.idx-p a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:#aab1c0;text-decoration:none;font-size:15px;font-family:inherit}
+.idx-p a:before{content:"";width:6px;height:6px;border-radius:50%;background:#2a2f3d;flex:none;transition:background .2s}
+.idx-p a:hover,.idx-p a:focus-visible{background:#1a1e29;color:#f3efe6;outline:none}
+.idx-p a.cur{color:#f3efe6}
+.idx-p a.cur:before{background:#ff4d63;box-shadow:0 0 8px #ff4d63}
+@media (max-width:640px){.idx-b{padding:7px 9px}.idx-b .chev{display:none}.tr{gap:8px}}
+.thm{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:999px;cursor:pointer;padding:0;color:#ff4d63;background:rgba(7,10,18,.82);border:1px solid #ff4d63;backdrop-filter:blur(8px);transition:transform .2s}
+.thm:hover{transform:rotate(-12deg)}
+.thm:focus-visible{outline:2px solid #ff4d63;outline-offset:2px}
+.thm svg{width:17px;height:17px;grid-area:1/1}
+html[data-theme="dark"] .thm .i-moon,html[data-theme="light"] .thm .i-sun{display:none}
+.back-home,.lng,.thm{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.back-home,.lng,.thm{background:rgba(7,10,18,.94)}
+.back-home{font-weight:700}
+html[data-theme="dark"] .lng span{color:#ece6dc}
+html[data-theme="dark"] .back-home{color:#ff4d63;border-width:1.5px}
+html[data-theme="light"] .back-home,html[data-theme="light"] .lng,html[data-theme="light"] .thm{background:rgba(255,255,255,.94);border-color:#c0203b;box-shadow:0 6px 18px rgba(20,20,30,.12)}
+html[data-theme="light"] .back-home,html[data-theme="light"] .thm{color:#c0203b}
+html[data-theme="light"] .back-home:hover,html[data-theme="light"] .back-home:focus-visible{background:#ff4d63;color:#1a0408}
+html[data-theme="light"] .lng span{color:#5b6070}
+html[data-theme="light"] .idx-b{box-shadow:0 6px 18px rgba(20,20,30,.15)}
+html[data-theme="light"] .idx-p{background:#ffffff;border-color:#ddd7cc;box-shadow:0 18px 40px -12px rgba(21,23,30,.25)}
+html[data-theme="light"] .idx-p .il{color:#6f7483}
+html[data-theme="light"] .idx-p a{color:#474c5b}
+html[data-theme="light"] .idx-p a:before{background:#d1ccc1}
+html[data-theme="light"] .idx-p a:hover,html[data-theme="light"] .idx-p a:focus-visible{background:#f3f1ec;color:#15171e}
+html[data-theme="light"] .idx-p a.cur{color:#15171e;background:#f3f1ec}
+.idx-p a.cur{background:#1a1e29}
+
+/* station + demo: less picture, more explanation */
+.station{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:32px;align-items:center;margin-top:30px}
+.station .ill-fig{margin:0;max-width:none}
+.st-txt h3{font-family:var(--head);font-size:22px;margin:0 0 8px}
+.st-txt p{color:var(--fg-2);margin:0 0 14px;font-size:15.5px}
+.st-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.st-list li{padding:10px 14px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 10px 10px 0}
+.st-list b{display:block;font-size:14.5px}.st-list span{font-size:13.5px;color:var(--fg-2)}
+.cam svg{max-height:250px;margin:0 auto}
+.guide{margin-top:14px}
+.guide ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:13.5px;color:var(--fg-2);line-height:1.45}
+.guide b{color:var(--fg)}
+@media (max-width:900px){.station{grid-template-columns:1fr;gap:20px}.station .ill-fig{max-width:460px;margin:0 auto}}
+
+
+/* before / after */
+.bf-time{margin-top:26px;padding:22px 24px;border:1px solid var(--line);border-radius:16px;background:var(--panel);display:grid;gap:14px}
+.bf-bar{display:grid;grid-template-columns:140px 1fr 70px;align-items:center;gap:14px}
+.bf-l{font-size:14px;color:var(--fg-2)}
+.bf-bar b{font-family:var(--head);font-size:18px;text-align:right;white-space:nowrap}.bf-bar b.r{color:var(--amber)}
+.bf-track{height:14px;border-radius:8px;background:var(--panel-2);overflow:hidden}
+.bf-fill{display:block;height:100%;border-radius:8px;width:0;transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+.bf-fill.slow{background:var(--fg-3)}
+.bf-fill.fast{background:var(--amber);box-shadow:0 0 12px color-mix(in srgb,var(--amber) 60%,transparent)}
+.bf-time.in .bf-fill.slow{width:100%}.bf-time.in .bf-fill.fast{width:4.4%;min-width:8px}
+.bf-big{display:flex;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap}
+.bf-big b{font-family:var(--head);font-size:40px;color:var(--amber);line-height:1}
+.bf-big span{color:var(--fg-2);font-size:15px}
+.bf-rows{margin-top:18px;display:grid;gap:10px}
+.bf-row{display:grid;grid-template-columns:130px minmax(0,1fr) 28px minmax(0,1fr);gap:12px;align-items:stretch}
+.bf-t{font-weight:700;font-size:14.5px;align-self:center}
+.bf-b,.bf-a{padding:12px 14px;border-radius:12px;border:1px solid var(--line);font-size:14px;color:var(--fg-2);display:flex;flex-direction:column;gap:4px}
+.bf-a{border-color:color-mix(in srgb,var(--amber) 45%,var(--line));background:color-mix(in srgb,var(--amber) 7%,var(--panel));color:var(--fg)}
+.bf-b{background:var(--panel)}
+.bf-tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);font-weight:700}
+.bf-a .bf-tag{color:var(--amber)}
+.bf-ar{align-self:center;text-align:center;color:var(--amber);font-size:20px}
+.bf-note{margin-top:14px;font-size:13px;color:var(--fg-3)}
+@media (max-width:700px){.bf-bar{grid-template-columns:1fr 60px}.bf-l{grid-column:1/-1}.bf-row{grid-template-columns:1fr}.bf-ar{transform:rotate(90deg);height:18px}.bf-big b{font-size:32px}}
+
+/* motion */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+.cam-scan{animation:scan 3.2s linear infinite}
+@keyframes scan{0%{transform:translateY(0)}100%{transform:translateY(300px)}}
+.led{animation:led 2.4s ease-in-out infinite}
+@keyframes led{0%,100%{opacity:.85}50%{opacity:.55}}
+.off *{animation-play-state:paused!important}
+@media (max-width:900px){.hero-grid,.d-grid,.d-row,.role,.grid2{grid-template-columns:1fr}.arch{grid-template-columns:1fr 1fr}.ab:after{display:none}.grid3{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.grid3,.arch{grid-template-columns:1fr}.nav a.back span{display:none}.lead{font-size:17px}}
+</style>
+</head>
+<body>
+<a class="back-home" href="../" aria-label="Back to portfolio home"><span aria-hidden="true">←</span> <span data-en="Portfolio" data-es="Portafolio">Portfolio</span></a>
+<div class="tr"><div class="idx" id="idx"><button class="idx-b" id="idx-b" type="button" aria-expanded="false" aria-controls="idx-p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg><span data-en="Index" data-es="Índice">Index</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><nav class="idx-p" id="idx-p" aria-label="Index"><div class="il" data-en="Index" data-es="Índice">Index</div></nav></div><button class="thm" id="thm" type="button" aria-label="Switch to light mode"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button><button class="lng" id="lng" type="button" aria-label="Cambiar a español"><span data-l="en">EN</span><span data-l="es">ES</span></button></div>
+
+<main>
+<!-- HERO -->
+<header class="hero">
+<svg class="scene" viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="hBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070e"/><stop offset=".7" stop-color="#0b1020"/><stop offset="1" stop-color="#070a12"/></linearGradient>
+<linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb3e8"/><stop offset="1" stop-color="#d6ecfa"/></linearGradient>
+<radialGradient id="hRed" cx="880" cy="170" r="360" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff4d63" stop-opacity=".2"/><stop offset="1" stop-color="#ff4d63" stop-opacity="0"/></radialGradient>
+<linearGradient id="hCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3ff" stop-opacity=".42"/><stop offset="1" stop-color="#7fd3ff" stop-opacity=".03"/></linearGradient>
+<radialGradient id="hPool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7fd3ff" stop-opacity=".35"/><stop offset="1" stop-color="#7fd3ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="hRing" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#ff4d63" stop-opacity="0"/><stop offset=".7" stop-color="#ff4d63" stop-opacity=".9"/><stop offset="1" stop-color="#ff4d63" stop-opacity="0"/></radialGradient>
+<linearGradient id="hBelt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2030"/><stop offset="1" stop-color="#121725"/></linearGradient>
+</defs>
+<rect width="1200" height="560" fill="url(#hBg)"/>
+<g class="n-only"><circle cx="24" cy="248" r="0.6" fill="#cfd8ee" opacity="0.26"/><circle cx="8" cy="74" r="1.2" fill="#cfd8ee" opacity="0.36"/><circle cx="1159" cy="163" r="0.6" fill="#cfd8ee" opacity="0.43"/><circle cx="1055" cy="27" r="1.2" fill="#cfd8ee" opacity="0.51"/><circle cx="1145" cy="200" r="1.2" fill="#cfd8ee" opacity="0.31"/><circle cx="212" cy="246" r="1.2" fill="#cfd8ee" opacity="0.17"/><circle cx="137" cy="106" r="1.2" fill="#cfd8ee" opacity="0.21"/><circle cx="696" cy="26" r="0.6" fill="#cfd8ee" opacity="0.15"/><circle cx="309" cy="274" r="0.6" fill="#cfd8ee" opacity="0.53"/><circle cx="52" cy="36" r="0.6" fill="#cfd8ee" opacity="0.40"/><circle cx="304" cy="129" r="1" fill="#cfd8ee" opacity="0.39"/><circle cx="971" cy="62" r="0.6" fill="#cfd8ee" opacity="0.49"/><circle cx="954" cy="245" r="1.2" fill="#cfd8ee" opacity="0.27"/><circle cx="295" cy="52" r="1" fill="#cfd8ee" opacity="0.45"/><circle cx="980" cy="82" r="0.6" fill="#cfd8ee" opacity="0.23"/><circle cx="1081" cy="185" r="0.6" fill="#cfd8ee" opacity="0.43"/><circle cx="55" cy="270" r="1" fill="#cfd8ee" opacity="0.54"/><circle cx="186" cy="133" r="1" fill="#cfd8ee" opacity="0.51"/><circle cx="728" cy="114" r="1" fill="#cfd8ee" opacity="0.40"/><circle cx="399" cy="122" r="1.2" fill="#cfd8ee" opacity="0.45"/><circle cx="464" cy="102" r="1.2" fill="#cfd8ee" opacity="0.29"/><circle cx="59" cy="14" r="1" fill="#cfd8ee" opacity="0.34"/><circle cx="396" cy="176" r="1.2" fill="#cfd8ee" opacity="0.47"/><circle cx="715" cy="186" r="0.6" fill="#cfd8ee" opacity="0.24"/><circle cx="464" cy="240" r="0.6" fill="#cfd8ee" opacity="0.29"/><circle cx="988" cy="0" r="1.2" fill="#cfd8ee" opacity="0.51"/><circle cx="704" cy="43" r="0.6" fill="#cfd8ee" opacity="0.51"/><circle cx="408" cy="244" r="0.6" fill="#cfd8ee" opacity="0.32"/><circle cx="680" cy="44" r="1.2" fill="#cfd8ee" opacity="0.34"/><circle cx="173" cy="81" r="0.6" fill="#cfd8ee" opacity="0.55"/><circle cx="56" cy="77" r="1.2" fill="#cfd8ee" opacity="0.47"/><circle cx="299" cy="242" r="1" fill="#cfd8ee" opacity="0.21"/><circle cx="1122" cy="67" r="0.6" fill="#cfd8ee" opacity="0.16"/><circle cx="210" cy="269" r="0.6" fill="#cfd8ee" opacity="0.32"/><circle cx="398" cy="108" r="0.6" fill="#cfd8ee" opacity="0.25"/><circle cx="599" cy="256" r="0.6" fill="#cfd8ee" opacity="0.46"/><circle cx="667" cy="132" r="1.2" fill="#cfd8ee" opacity="0.48"/><circle cx="124" cy="181" r="1.2" fill="#cfd8ee" opacity="0.41"/><circle cx="1058" cy="215" r="0.6" fill="#cfd8ee" opacity="0.36"/><circle cx="1072" cy="261" r="0.6" fill="#cfd8ee" opacity="0.50"/></g>
+<rect x="420" y="40" width="120" height="250" rx="4" class="h-win"/><rect x="478" y="40" width="4" height="250" class="h-mull"/><rect x="420" y="160" width="120" height="4" class="h-mull"/><rect x="620" y="40" width="120" height="250" rx="4" class="h-win"/><rect x="678" y="40" width="4" height="250" class="h-mull"/><rect x="620" y="160" width="120" height="4" class="h-mull"/><rect x="820" y="40" width="120" height="250" rx="4" class="h-win"/><rect x="878" y="40" width="4" height="250" class="h-mull"/><rect x="820" y="160" width="120" height="4" class="h-mull"/><rect x="1020" y="40" width="120" height="250" rx="4" class="h-win"/><rect x="1078" y="40" width="4" height="250" class="h-mull"/><rect x="1020" y="160" width="120" height="4" class="h-mull"/>
+<g class="d-only"><rect x="420" y="40" width="120" height="250" rx="4" fill="url(#hSky)"/><rect x="478" y="40" width="4" height="250" fill="#9aa6b4"/><rect x="420" y="160" width="120" height="4" fill="#9aa6b4"/><polygon points="420,290 540,290 680,560 480,560" fill="#fff6dd" opacity=".35" class="d-beam"/></g><g class="d-only"><rect x="620" y="40" width="120" height="250" rx="4" fill="url(#hSky)"/><rect x="678" y="40" width="4" height="250" fill="#9aa6b4"/><rect x="620" y="160" width="120" height="4" fill="#9aa6b4"/><polygon points="620,290 740,290 880,560 680,560" fill="#fff6dd" opacity=".35" class="d-beam"/></g><g class="d-only"><rect x="820" y="40" width="120" height="250" rx="4" fill="url(#hSky)"/><rect x="878" y="40" width="4" height="250" fill="#9aa6b4"/><rect x="820" y="160" width="120" height="4" fill="#9aa6b4"/><polygon points="820,290 940,290 1080,560 880,560" fill="#fff6dd" opacity=".35" class="d-beam"/></g><g class="d-only"><rect x="1020" y="40" width="120" height="250" rx="4" fill="url(#hSky)"/><rect x="1078" y="40" width="4" height="250" fill="#9aa6b4"/><rect x="1020" y="160" width="120" height="4" fill="#9aa6b4"/><polygon points="1020,290 1140,290 1280,560 1080,560" fill="#fff6dd" opacity=".35" class="d-beam"/></g>
+<rect width="1200" height="560" fill="url(#hRed)" class="h-redglow"/>
+<g transform="translate(0 -84)">
+<!-- gantry -->
+<rect x="1110" y="70" width="22" height="560" class="h-metal"/>
+<rect x="830" y="70" width="302" height="20" rx="4" class="h-metal"/>
+<rect x="870" y="90" width="20" height="40" class="h-metal"/>
+<!-- andon on post -->
+<g transform="translate(1121 150)"><rect x="-14" y="-4" width="28" height="74" rx="6" class="h-andon"/><circle cy="12" r="9" class="lamp-bad"/><circle cy="36" r="9" class="h-off"/><circle cy="60" r="9" class="lamp-ok"/></g>
+<!-- light cone + pool -->
+<polygon points="852,212 908,212 1010,462 750,462" fill="url(#hCone)" class="h-cone"/>
+<ellipse cx="880" cy="462" rx="150" ry="18" fill="url(#hPool)" class="h-cone"/>
+<g class="dusts"><circle class="dust" cx="882" cy="278" r="1.3" style="animation-delay:-3.91s;animation-duration:4.3s"/><circle class="dust" cx="937" cy="264" r="1.3" style="animation-delay:-3.50s;animation-duration:7.6s"/><circle class="dust" cx="854" cy="249" r="1" style="animation-delay:-2.60s;animation-duration:4.3s"/><circle class="dust" cx="823" cy="381" r="1.3" style="animation-delay:-0.35s;animation-duration:6.3s"/><circle class="dust" cx="857" cy="401" r="1.8" style="animation-delay:-3.50s;animation-duration:4.2s"/><circle class="dust" cx="949" cy="341" r="1" style="animation-delay:-5.86s;animation-duration:4.2s"/><circle class="dust" cx="834" cy="314" r="1.3" style="animation-delay:-0.87s;animation-duration:4.5s"/><circle class="dust" cx="878" cy="383" r="1.8" style="animation-delay:-1.08s;animation-duration:6.3s"/><circle class="dust" cx="848" cy="335" r="1" style="animation-delay:-3.29s;animation-duration:4.3s"/><circle class="dust" cx="815" cy="398" r="1" style="animation-delay:-2.98s;animation-duration:6.1s"/><circle class="dust" cx="880" cy="359" r="1.8" style="animation-delay:-5.54s;animation-duration:5.4s"/><circle class="dust" cx="863" cy="286" r="1.8" style="animation-delay:-4.68s;animation-duration:4.3s"/><circle class="dust" cx="876" cy="374" r="1.3" style="animation-delay:-5.25s;animation-duration:6.9s"/><circle class="dust" cx="873" cy="395" r="1" style="animation-delay:-0.71s;animation-duration:5.7s"/><circle class="dust" cx="887" cy="278" r="1.3" style="animation-delay:-2.53s;animation-duration:7.8s"/><circle class="dust" cx="819" cy="382" r="1.8" style="animation-delay:-4.73s;animation-duration:7.3s"/><circle class="dust" cx="887" cy="417" r="1.3" style="animation-delay:-3.57s;animation-duration:6.3s"/><circle class="dust" cx="916" cy="257" r="1" style="animation-delay:-5.67s;animation-duration:5.9s"/><circle class="dust" cx="816" cy="255" r="1.8" style="animation-delay:-4.21s;animation-duration:6.6s"/><circle class="dust" cx="914" cy="312" r="1.8" style="animation-delay:-2.31s;animation-duration:6.7s"/><circle class="dust" cx="805" cy="358" r="1.3" style="animation-delay:-1.01s;animation-duration:4.5s"/><circle class="dust" cx="815" cy="295" r="1.3" style="animation-delay:-0.78s;animation-duration:5.0s"/><circle class="dust" cx="900" cy="367" r="1" style="animation-delay:-1.00s;animation-duration:5.6s"/><circle class="dust" cx="871" cy="275" r="1.3" style="animation-delay:-5.18s;animation-duration:5.1s"/><circle class="dust" cx="906" cy="331" r="1.8" style="animation-delay:-5.31s;animation-duration:7.8s"/><circle class="dust" cx="838" cy="261" r="1" style="animation-delay:-0.91s;animation-duration:6.6s"/></g>
+<!-- camera -->
+<g transform="translate(880 168)">
+  <rect x="-62" y="-40" width="124" height="68" rx="12" class="h-cam"/>
+  <rect x="-62" y="-40" width="124" height="14" rx="7" class="h-camtop"/>
+  <circle cy="10" r="40" fill="url(#hRing)" class="ring"/>
+  <circle cy="10" r="27" fill="#04060b" stroke="#2a3245" stroke-width="4"/>
+  <circle cy="10" r="17" fill="#0a1a2a" stroke="#7fd3ff" stroke-width="2.5"/>
+  <circle cy="10" r="7" fill="#7fd3ff" class="iris"/>
+  <circle cx="-5" cy="4" r="3" fill="#fff" opacity=".7"/>
+  <circle cx="46" cy="-28" r="3.5" fill="#4fd89b" class="rec"/>
+</g>
+<!-- conveyor -->
+<path d="M500 462 H1200 V486 H500Z" fill="url(#hBelt)"/>
+<line x1="500" y1="462" x2="1200" y2="462" class="h-beltline"/>
+<circle cx="520" cy="474" r="6" class="h-roll"/><circle cx="554" cy="474" r="6" class="h-roll"/><circle cx="588" cy="474" r="6" class="h-roll"/><circle cx="622" cy="474" r="6" class="h-roll"/><circle cx="656" cy="474" r="6" class="h-roll"/><circle cx="690" cy="474" r="6" class="h-roll"/><circle cx="724" cy="474" r="6" class="h-roll"/><circle cx="758" cy="474" r="6" class="h-roll"/><circle cx="792" cy="474" r="6" class="h-roll"/><circle cx="826" cy="474" r="6" class="h-roll"/><circle cx="860" cy="474" r="6" class="h-roll"/><circle cx="894" cy="474" r="6" class="h-roll"/><circle cx="928" cy="474" r="6" class="h-roll"/><circle cx="962" cy="474" r="6" class="h-roll"/><circle cx="996" cy="474" r="6" class="h-roll"/><circle cx="1030" cy="474" r="6" class="h-roll"/><circle cx="1064" cy="474" r="6" class="h-roll"/><circle cx="1098" cy="474" r="6" class="h-roll"/><circle cx="1132" cy="474" r="6" class="h-roll"/><circle cx="1166" cy="474" r="6" class="h-roll"/>
+<rect x="500" y="486" width="700" height="10" class="h-metal"/>
+<g class="h-metal"><rect x="560" y="496" width="14" height="140"/><rect x="820" y="496" width="14" height="140"/><rect x="1080" y="496" width="14" height="140"/></g>
+<!-- parts -->
+<g class="hpart pa"><g transform="translate(0 432)"><path d="M-75 30 V-4 Q-75 -14 -65 -14 H10 V-36 Q10 -46 20 -46 H65 Q75 -46 75 -36 V30Z" class="hp-body"/><circle cx="-44" cy="10" r="9" class="hp-hole"/><circle cx="44" cy="-22" r="8" class="hp-hole"/></g></g>
+<g class="hpart pb"><g transform="translate(0 432)"><g transform="scale(1.14)" ><path d="M-75 30 V-4 Q-75 -14 -65 -14 H10 V-36 Q10 -46 20 -46 H65 Q75 -46 75 -36 V30Z" class="hp-body"/><circle cx="-44" cy="10" r="9" class="hp-hole"/><circle cx="44" cy="-22" r="8" class="hp-hole"/></g></g></g>
+<rect class="h-scan" x="790" y="200" width="180" height="2" fill="#7fd3ff"/>
+<!-- HUD -->
+<g class="hud ok" transform="translate(880 420)">
+  <path d="M-96 -58 h22 M-96 -58 v22 M96 -58 h-22 M96 -58 v22 M-96 52 h22 M-96 52 v-22 M96 52 h-22 M96 52 v-22" fill="none" stroke="#4fd89b" stroke-width="3"/>
+  <circle cx="0" cy="0" r="5" fill="#3b82f6"/><path d="M-12 0 H12 M0 -12 V12" stroke="#3b82f6" stroke-width="1.5"/>
+  <g transform="translate(108 -58)"><rect width="128" height="62" rx="8" class="hud-card"/><text x="12" y="24" class="hud-v ok">PASS</text><text x="12" y="44" class="hud-t">A 10 200 · P 570</text><text x="12" y="56" class="hud-t">C (320, 186)</text></g>
+</g>
+<g class="hud bad" transform="translate(880 416)">
+  <path d="M-108 -66 h22 M-108 -66 v22 M108 -66 h-22 M108 -66 v22 M-108 58 h22 M-108 58 v-22 M108 58 h-22 M108 58 v-22" fill="none" stroke="#ff6b5e" stroke-width="3"/>
+  <circle cx="0" cy="0" r="5" fill="#3b82f6"/><path d="M-12 0 H12 M0 -12 V12" stroke="#3b82f6" stroke-width="1.5"/>
+  <g transform="translate(120 -66)"><rect width="128" height="62" rx="8" class="hud-card"/><text x="12" y="24" class="hud-v bad">FAIL</text><text x="12" y="44" class="hud-t">A 12 900 · P 648</text><text x="12" y="56" class="hud-t" data-x="1">AREA OUT</text></g>
+</g>
+</g>
+<rect y="530" width="1200" height="30" class="h-floor"/>
+</svg>
+  <div class="wrap">
+    <div class="k" data-en="Industry project · CINIA · May – Jun 2026" data-es="Proyecto con empresa · CINIA · may – jun 2026">Industry project · CINIA · May – Jun 2026</div>
+    <h1 data-en="Checking a part with a camera, in <em class=&quot;nw&quot;>1–2 seconds.</em>" data-es="Revisar una pieza con una cámara, en <em class=&quot;nw&quot;>1–2 segundos.</em>">Checking a part with a camera, in <em class="nw">1–2 seconds.</em></h1>
+    <p class="lead" data-en="With CINIA, our team built a low-cost computer-vision station that measures a part and tells the operator, on an accessible dashboard, whether it passes. My part was that dashboard, built in Node-RED." data-es="Con CINIA, nuestro equipo construyó una estación de visión artificial de bajo costo que mide una pieza y le dice al operador, en un dashboard accesible, si pasa o no. Mi parte fue ese dashboard, hecho en Node-RED.">With CINIA, our team built a low-cost computer-vision station that measures a part and tells the operator, on an accessible dashboard, whether it passes. My part was that dashboard, built in Node-RED.</p>
+    <div class="meta"><span>José Rodrigo Ramos García</span><span data-en="Industrial &amp; Systems Engineering" data-es="Ingeniería Industrial y de Sistemas">Industrial &amp; Systems Engineering</span><span data-en="Process Conceptualization with an Innovative Approach" data-es="Conceptualización de procesos con enfoque innovador">Process Conceptualization with an Innovative Approach</span><span data-en="Team of 4" data-es="Equipo de 4">Team of 4</span></div>
+    <div class="stats">
+      <div class="stat lit"><b>1–2 s</b><span data-en="per inspection" data-es="por inspección">per inspection</span></div>
+      <div class="stat"><b>1</b><span data-en="button to register" data-es="botón para registrar">button to register</span></div>
+      <div class="stat"><b>50</b><span data-en="inspections in history" data-es="inspecciones en historial">inspections in history</span></div>
+      <div class="stat"><b>CSV</b><span data-en="one-click export" data-es="exportación en un clic">one-click export</span></div>
+    </div>
+    <div class="tags"><span class="tag">Python · OpenCV</span><span class="tag">MQTT</span><span class="tag">Node-RED</span><span class="tag" data-en="Accessibility" data-es="Accesibilidad">Accessibility</span><span class="tag" data-en="Quality inspection" data-es="Inspección de calidad">Quality inspection</span></div>
+  </div>
+</header>
+
+<!-- CHALLENGE -->
+<section id="challenge"><div class="wrap">
+  <div class="k" data-en="The challenge" data-es="El reto">The challenge</div>
+  <h2 data-en="Measuring by hand is slow, tiring and <em>not for everyone.</em>" data-es="Medir a mano es lento, cansado y <em>no es para todos.</em>">Measuring by hand is slow, tiring and <em>not for everyone.</em></h2>
+  <p class="sub" data-en="In many plants, a part's dimensions are still checked with a tape measure, rulers and templates on the workbench. The result depends on each person's judgment, it causes visual fatigue, and fine instruments are hard to use for operators with motor or visual disabilities. CINIA asked us for a faster, more objective and accessible way to check that a part has the right size and position." data-es="En muchas plantas, las medidas de una pieza todavía se revisan con cinta métrica, reglas y plantillas en el banco de trabajo. El resultado depende del criterio de cada persona, cansa la vista y los instrumentos finos son difíciles de usar para operadores con discapacidad motriz o visual. CINIA nos pidió una forma más rápida, objetiva y accesible de verificar que una pieza tenga el tamaño y la posición correctos.">In many plants, a part's dimensions are still checked with a tape measure, rulers and templates on the workbench. The result depends on each person's judgment, it causes visual fatigue, and fine instruments are hard to use for operators with motor or visual disabilities. CINIA asked us for a faster, more objective and accessible way to check that a part has the right size and position.</p>
+  <div class="grid3" style="margin-top:22px">
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></div><h3 data-en="Fast" data-es="Rápido">Fast</h3><p data-en="A result in seconds, without instruments on the bench." data-es="Un resultado en segundos, sin instrumentos en el banco.">A result in seconds, without instruments on the bench.</p></div>
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h3 data-en="Objective" data-es="Objetivo">Objective</h3><p data-en="Same criteria for every part: area, perimeter and position, checked against tolerances." data-es="El mismo criterio para todas las piezas: área, perímetro y posición, contra tolerancias.">Same criteria for every part: area, perimeter and position, checked against tolerances.</p></div>
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="2"/><path d="M5 9h14M12 9v12M8 21l4-6 4 6"/></svg></div><h3 data-en="Accessible" data-es="Accesible">Accessible</h3><p data-en="Big colors, high contrast and a single button, so any operator can use it." data-es="Colores grandes, alto contraste y un solo botón, para que cualquier operador lo pueda usar.">Big colors, high contrast and a single button, so any operator can use it.</p></div>
+  </div>
+</div></section>
+
+<!-- BEFORE / AFTER -->
+<section id="impact"><div class="wrap">
+  <div class="k" data-en="Before &amp; after" data-es="Antes y después">Before &amp; after</div>
+  <h2 data-en="From almost a minute per part to <em>1–2 seconds.</em>" data-es="De casi un minuto por pieza a <em>1–2 segundos.</em>">From almost a minute per part to <em>1–2 seconds.</em></h2>
+  <div class="bf-time rv">
+    <div class="bf-bar"><span class="bf-l" data-en="Manual check" data-es="Revisión manual">Manual check</span><div class="bf-track"><i class="bf-fill slow"></i></div><b>30–60 s</b></div>
+    <div class="bf-bar"><span class="bf-l" data-en="Vision station" data-es="Estación de visión">Vision station</span><div class="bf-track"><i class="bf-fill fast"></i></div><b class="r">1–2 s</b></div>
+    <div class="bf-big"><b>~96%</b><span data-en="less time per inspection (≈45 s average → ≈2 s)" data-es="menos tiempo por inspección (≈45 s en promedio → ≈2 s)">less time per inspection (≈45 s average → ≈2 s)</span></div>
+  </div>
+  <div class="bf-rows">
+    <div class="bf-row rv">
+      <div class="bf-t" data-en="Who decides" data-es="Quién decide">Who decides</div>
+      <div class="bf-b"><span class="bf-tag" data-en="Before" data-es="Antes">Before</span><span data-en="Each person's judgment, with tape, rulers and templates." data-es="El criterio de cada persona, con cinta, reglas y plantillas.">Each person's judgment, with tape, rulers and templates.</span></div>
+      <div class="bf-ar" aria-hidden="true">→</div>
+      <div class="bf-a"><span class="bf-tag" data-en="After" data-es="Después">After</span><span data-en="An objective measurement: area, perimeter and position." data-es="Una medición objetiva: área, perímetro y posición.">An objective measurement: area, perimeter and position.</span></div>
+    </div>
+    <div class="bf-row rv">
+      <div class="bf-t" data-en="Record" data-es="Registro">Record</div>
+      <div class="bf-b"><span class="bf-tag" data-en="Before" data-es="Antes">Before</span><span data-en="Written by hand, or not recorded at all." data-es="Anotado a mano, o sin registrar.">Written by hand, or not recorded at all.</span></div>
+      <div class="bf-ar" aria-hidden="true">→</div>
+      <div class="bf-a"><span class="bf-tag" data-en="After" data-es="Después">After</span><span data-en="Every inspection logged automatically, with CSV export." data-es="Cada inspección se registra sola y se exporta a CSV.">Every inspection logged automatically, with CSV export.</span></div>
+    </div>
+    <div class="bf-row rv">
+      <div class="bf-t" data-en="Accessibility" data-es="Accesibilidad">Accessibility</div>
+      <div class="bf-b"><span class="bf-tag" data-en="Before" data-es="Antes">Before</span><span data-en="Fine instruments that are hard to use with a motor or visual disability." data-es="Instrumentos finos, difíciles de usar con discapacidad motriz o visual.">Fine instruments that are hard to use with a motor or visual disability.</span></div>
+      <div class="bf-ar" aria-hidden="true">→</div>
+      <div class="bf-a"><span class="bf-tag" data-en="After" data-es="Después">After</span><span data-en="A traffic light, big text and one large button." data-es="Un semáforo, texto grande y un solo botón grande.">A traffic light, big text and one large button.</span></div>
+    </div>
+    <div class="bf-row rv">
+      <div class="bf-t" data-en="Effort" data-es="Esfuerzo">Effort</div>
+      <div class="bf-b"><span class="bf-tag" data-en="Before" data-es="Antes">Before</span><span data-en="Several steps per part and constant visual fatigue." data-es="Varios pasos por pieza y cansancio visual constante.">Several steps per part and constant visual fatigue.</span></div>
+      <div class="bf-ar" aria-hidden="true">→</div>
+      <div class="bf-a"><span class="bf-tag" data-en="After" data-es="Después">After</span><span data-en="Place the part, read the color, press once." data-es="Colocar la pieza, leer el color, presionar una vez.">Place the part, read the color, press once.</span></div>
+    </div>
+  </div>
+  <p class="bf-note" data-en="Times from our team's final report: manual inspection took 30–60 s per part; the target for the station was ≤5 s." data-es="Tiempos del reporte final del equipo: la inspección manual tomaba de 30 a 60 s por pieza; la meta para la estación era ≤5 s.">Times from our team's final report: manual inspection took 30–60 s per part; the target for the station was ≤5 s.</p>
+</div></section>
+
+<!-- ARCHITECTURE -->
+<section id="system"><div class="wrap">
+  <div class="k" data-en="How it works" data-es="Cómo funciona">How it works</div>
+  <h2 data-en="From camera to operator, <em>in five steps.</em>" data-es="De la cámara al operador, <em>en cinco pasos.</em>">From camera to operator, <em>in five steps.</em></h2>
+  <p class="sub" data-en="We chose open-source tools over commercial vision systems, which can cost thousands of dollars per station, and connected them with MQTT, a lightweight protocol widely used for real-time quality monitoring." data-es="Elegimos herramientas de código abierto en lugar de sistemas de visión comerciales, que pueden costar miles de dólares por estación, y las conectamos con MQTT, un protocolo ligero muy usado para monitorear calidad en tiempo real.">We chose open-source tools over commercial vision systems, which can cost thousands of dollars per station, and connected them with MQTT, a lightweight protocol widely used for real-time quality monitoring.</p>
+  <div class="arch">
+    <div class="ab rv"><span class="n">01</span><b data-en="USB camera" data-es="Cámara USB">USB camera</b><small data-en="Fixed on a stand, with steady light, looking at the part." data-es="Fija en un soporte, con luz estable, apuntando a la pieza.">Fixed on a stand, with steady light, looking at the part.</small></div>
+    <div class="ab rv"><span class="n">02</span><b>Python + OpenCV</b><small data-en="Finds the part's contour and measures area, perimeter and centroid." data-es="Encuentra el contorno de la pieza y mide área, perímetro y centroide.">Finds the part's contour and measures area, perimeter and centroid.</small></div>
+    <div class="ab rv"><span class="n">03</span><b>MQTT</b><small data-en="Sends each reading, with the image, to the dashboard in real time." data-es="Envía cada lectura, con la imagen, al dashboard en tiempo real.">Sends each reading, with the image, to the dashboard in real time.</small></div>
+    <div class="ab mine rv"><span class="n">04 · <span data-en="MY PART" data-es="MI PARTE">MY PART</span></span><b>Node-RED</b><small data-en="Cleans the reading, checks tolerances and decides PASS or FAIL." data-es="Limpia la lectura, revisa tolerancias y decide PASA o NO PASA.">Cleans the reading, checks tolerances and decides PASS or FAIL.</small></div>
+    <div class="ab mine rv"><span class="n">05 · <span data-en="MY PART" data-es="MI PARTE">MY PART</span></span><b data-en="Operator dashboard" data-es="Dashboard del operador">Operator dashboard</b><small data-en="Traffic light, one big button, history, stats and CSV export." data-es="Semáforo, un botón grande, historial, estadísticas y exportación CSV.">Traffic light, one big button, history, stats and CSV export.</small></div>
+  </div>
+  <div class="station rv">
+  <figure class="ill-fig"><div class="ill">
+      <svg viewBox="0 40 560 320" role="img" aria-label="Illustration of the inspection station: a USB camera on a stand above a part, an LED light and a laptop showing the dashboard">
+        <defs>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#ff4d63" opacity=".09"/></pattern>
+          <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc8ff" stop-opacity=".35"/><stop offset="1" stop-color="#5cc8ff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2030"/><stop offset="1" stop-color="#121521"/></linearGradient>
+        </defs>
+        <rect width="560" height="420" fill="url(#dots)"/>
+        <!-- desk -->
+        <path d="M30 300 L530 300 L560 340 L0 340Z" fill="url(#desk)" stroke="#2b3142"/>
+        <rect x="0" y="340" width="560" height="10" fill="#0d1018"/>
+        <!-- stand -->
+        <rect x="120" y="286" width="90" height="14" rx="4" fill="#262c3d"/>
+        <rect x="158" y="70" width="12" height="220" rx="4" fill="#2c3346"/>
+        <rect x="158" y="70" width="120" height="12" rx="4" fill="#2c3346"/>
+        <!-- camera -->
+        <g transform="translate(250,82)">
+          <rect x="-26" y="0" width="52" height="30" rx="8" fill="#1b1f2c" stroke="#3a4258"/>
+          <circle cx="0" cy="15" r="10" fill="#0a0c12" stroke="#5cc8ff" stroke-width="2"/>
+          <circle cx="0" cy="15" r="4" fill="#5cc8ff"/>
+          <circle cx="18" cy="7" r="2.5" fill="#3fe08f" class="led"/>
+        </g>
+        <!-- field of view -->
+        <path d="M232 112 L268 112 L330 292 L170 292Z" fill="url(#beam)"/>
+        <!-- LED bar -->
+        <rect x="300" y="64" width="90" height="8" rx="4" fill="#fff6d8" class="led"/>
+        <path d="M300 72 L390 72 L420 150 L270 150Z" fill="#fff6d8" opacity=".05"/>
+        <!-- fixture + generic part (NOT the real part) -->
+        <rect x="180" y="288" width="140" height="10" rx="3" fill="#2a3144"/>
+        <path d="M200 288 L200 270 Q200 262 208 262 L262 262 L262 250 Q262 244 268 244 L292 244 Q300 244 300 252 L300 288Z" fill="#ffb547" opacity=".92"/>
+        <circle cx="222" cy="276" r="5" fill="#121521"/><circle cx="282" cy="262" r="4.5" fill="#121521"/>
+        <path d="M200 288 L200 270 Q200 262 208 262 L262 262 L262 250 Q262 244 268 244 L292 244 Q300 244 300 252 L300 288Z" fill="none" stroke="#3fe08f" stroke-width="2" stroke-dasharray="5 4"/>
+        <!-- MQTT cable/signal -->
+        <path d="M276 96 C340 96 360 150 400 186" fill="none" stroke="#5cc8ff" stroke-width="1.6" stroke-dasharray="3 6" opacity=".7"/>
+        <!-- laptop -->
+        <g transform="translate(372,176)">
+          <rect x="0" y="0" width="160" height="104" rx="8" fill="#0b0d14" stroke="#3a4258"/>
+          <rect x="8" y="8" width="94" height="58" rx="4" fill="#06070b" stroke="#1e3a5f"/>
+          <path d="M30 52 L30 40 Q30 36 34 36 L58 36 L58 30 Q58 27 61 27 L72 27 Q76 27 76 31 L76 52Z" fill="#ffb547" opacity=".85"/>
+          <rect x="108" y="8" width="44" height="30" rx="4" fill="#0d3320" stroke="#18b866"/>
+          <text x="130" y="28" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#3fe08f" data-en="PASS" data-es="PASA">PASS</text>
+          <rect x="108" y="44" width="44" height="22" rx="4" fill="#5cc8ff"/>
+          <rect x="8" y="72" width="144" height="5" rx="2" fill="#1a1f2c"/><rect x="8" y="81" width="110" height="5" rx="2" fill="#1a1f2c"/><rect x="8" y="90" width="128" height="5" rx="2" fill="#1a1f2c"/>
+          <path d="M-14 104 L174 104 L184 116 L-24 116Z" fill="#1c2130" stroke="#3a4258"/>
+        </g>
+        <!-- labels -->
+        <g font-family="Inter,sans-serif" font-size="11.5" font-weight="600" fill="#8a90a2">
+          <text x="286" y="98" data-en="USB camera" data-es="Cámara USB">USB camera</text>
+          <text x="396" y="58" data-en="LED light" data-es="Luz LED">LED light</text>
+          <text x="40" y="276" data-en="Generic part" data-es="Pieza genérica">Generic part</text>
+          <text x="40" y="291" font-weight="500" font-size="10.5" fill="#6c7285" data-en="(illustrative)" data-es="(ilustrativa)">(illustrative)</text>
+          <text x="404" y="306" data-en="Node-RED dashboard" data-es="Dashboard Node-RED">Node-RED dashboard</text>
+        </g>
+      </svg>
+    </div>
+    <div class="cap" data-en="Illustration of the station. The part shown is generic; the real part is not shown." data-es="Ilustración de la estación. La pieza es genérica; no se muestra la pieza real.">Illustration of the station. The part shown is generic; the real part is not shown.</div>
+  </figure>
+  <div class="st-txt">
+    <h3 data-en="The station, piece by piece" data-es="La estación, pieza por pieza">The station, piece by piece</h3>
+    <p data-en="Everything fits on one table and uses off-the-shelf parts. The key is keeping the photo the same every time, so the measurement is reliable." data-es="Todo cabe en una mesa y usa piezas comerciales. La clave es que la foto sea siempre igual, para que la medición sea confiable.">Everything fits on one table and uses off-the-shelf parts. The key is keeping the photo the same every time, so the measurement is reliable.</p>
+    <ul class="st-list"><li><b data-en="USB camera" data-es="Cámara USB">USB camera</b><span data-en="Fixed above the part, so every image has the same angle and distance." data-es="Fija sobre la pieza, para que cada imagen tenga el mismo ángulo y distancia.">Fixed above the part, so every image has the same angle and distance.</span></li><li><b data-en="LED light" data-es="Luz LED">LED light</b><span data-en="Steady light that removes shadows and reflections, which would otherwise look like defects." data-es="Luz constante que quita sombras y reflejos, que de otro modo parecerían defectos.">Steady light that removes shadows and reflections, which would otherwise look like defects.</span></li><li><b data-en="Part" data-es="Pieza">Part</b><span data-en="Always placed in the same zone. The part shown is generic; the real one is not published." data-es="Siempre se coloca en la misma zona. La pieza mostrada es genérica; la real no se publica.">Always placed in the same zone. The part shown is generic; the real one is not published.</span></li><li><b data-en="Node-RED dashboard" data-es="Dashboard de Node-RED">Node-RED dashboard</b><span data-en="What the operator sees: PASS or FAIL, the reason, and one button to log it." data-es="Lo que ve el operador: PASA o NO PASA, el motivo y un botón para registrarla.">What the operator sees: PASS or FAIL, the reason, and one button to log it.</span></li></ul>
+  </div>
+  </div>
+</div></section>
+
+<!-- DEMO -->
+<section id="demo"><div class="wrap">
+  <div class="k" data-en="Interactive demo" data-es="Demo interactiva">Interactive demo</div>
+  <h2 data-en="Try the dashboard <em>I built.</em>" data-es="Prueba el dashboard <em>que construí.</em>">Try the dashboard <em>I built.</em></h2>
+  <p class="sub" data-en="This is a recreation of the operator dashboard, with the same logic as my Node-RED flow. Place a part, read the traffic light and press INSPECT to register it. Try pressing it twice, or with no part: the system will not count it. All values are illustrative." data-es="Esta es una recreación del dashboard del operador, con la misma lógica de mi flujo en Node-RED. Coloca una pieza, lee el semáforo y presiona INSPECCIONAR para registrarla. Prueba presionarlo dos veces, o sin pieza: el sistema no lo cuenta. Todos los valores son ilustrativos.">This is a recreation of the operator dashboard, with the same logic as my Node-RED flow. Place a part, read the traffic light and press INSPECT to register it. Try pressing it twice, or with no part: the system will not count it. All values are illustrative.</p>
+
+  <div class="demo-wrap">
+  <div class="demo" id="demo-box">
+    <div class="toast" id="toast"></div>
+    <div class="d-bar">
+      <div class="d-title"><i></i><span data-en="Part inspection · vision station" data-es="Inspección de pieza · estación de visión">Part inspection · vision station</span></div>
+      <div class="d-note" data-en="Demo · illustrative values and tolerances" data-es="Demo · valores y tolerancias ilustrativos">Demo · illustrative values and tolerances</div>
+    </div>
+    <div class="d-grid">
+      <div class="pn">
+        <h4 data-en="Camera view" data-es="Vista de cámara">Camera view</h4>
+        <div class="cam">
+          <svg viewBox="0 0 640 360" id="camsvg" aria-label="Simulated camera view">
+            <defs><pattern id="noise" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#050608"/><rect width="1" height="1" fill="#0d0f14"/></pattern></defs>
+            <rect width="640" height="360" fill="url(#noise)"/>
+            <rect x="200" y="70" width="240" height="220" fill="#0b0d12" stroke="#00ff88" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="8 4"/>
+            <line x1="320" y1="70" x2="320" y2="290" stroke="#00ff88" stroke-opacity=".25"/>
+            <line x1="200" y1="180" x2="440" y2="180" stroke="#00ff88" stroke-opacity=".25"/>
+            <text x="206" y="86" font-family="monospace" font-size="11" fill="#00ff88" fill-opacity=".6">ROI</text>
+            <g id="part" style="display:none">
+              <path id="partShape" d="M-50 40 L-50 10 Q-50 0 -40 0 L10 0 L10 -20 Q10 -30 20 -30 L40 -30 Q50 -30 50 -20 L50 40Z" fill="#c8ccd6"/>
+              <circle cx="-28" cy="22" r="7" fill="#0b0d12"/><circle cx="30" cy="-6" r="6" fill="#0b0d12"/>
+              <path id="partContour" d="M-50 40 L-50 10 Q-50 0 -40 0 L10 0 L10 -20 Q10 -30 20 -30 L40 -30 Q50 -30 50 -20 L50 40Z" fill="none" stroke="#00ff88" stroke-width="2.4"/>
+              <circle id="cent" cx="0" cy="8" r="4.5" fill="#3b82f6"/>
+            </g>
+            <rect class="cam-scan" x="200" y="-10" width="240" height="2" fill="#00ff88" opacity=".18"/>
+            <text id="camtxt" x="320" y="330" text-anchor="middle" font-family="monospace" font-size="12" fill="#5cc8ff">WAITING FOR PART…</text>
+          </svg>
+        </div>
+        <div class="chips"><span class="chip st" id="chipRes">● —</span><span class="chip" id="chipVals">A: 0 · P: 0 · C: (0, 0)</span></div>
+        <div class="place" role="group" aria-label="Place a part">
+          <button class="pb" type="button" data-p="good" aria-pressed="false" data-en="Place good part" data-es="Colocar pieza buena">Place good part</button>
+          <button class="pb" type="button" data-p="big" aria-pressed="false" data-en="Oversized part" data-es="Pieza más grande">Oversized part</button>
+          <button class="pb" type="button" data-p="shift" aria-pressed="false" data-en="Misplaced part" data-es="Pieza mal colocada">Misplaced part</button>
+          <button class="pb" type="button" data-p="none" aria-pressed="true" data-en="Remove part" data-es="Retirar pieza">Remove part</button>
+        </div>
+      </div>
+      <div>
+        <div class="pn">
+          <h4 data-en="Result" data-es="Resultado">Result</h4>
+          <div class="res none" id="resBox"><div class="big" id="resBig" data-en="NO PART" data-es="SIN PIEZA">NO PART</div><div class="sm" id="resSm">—</div>
+            <div class="conf"><div class="tr"><i id="confBar"></i></div><div class="sm" id="confTxt" data-en="Confidence —" data-es="Confianza —">Confidence —</div></div>
+            <div class="defect" id="defect"></div>
+          </div>
+          <button class="inspect" id="inspect" type="button" data-en="🔍 INSPECT" data-es="🔍 INSPECCIONAR">🔍 INSPECT</button>
+          <div class="status" id="status" aria-live="polite"></div>
+        </div>
+        <div class="pn guide">
+          <h4 data-en="How to read it" data-es="Cómo leerlo">How to read it</h4>
+          <ol>
+            <li data-en="<b>Place a part.</b> The camera reads it live; nothing is logged yet." data-es="<b>Coloca una pieza.</b> La cámara la lee en vivo; todavía no se registra nada."><b>Place a part.</b> The camera reads it live; nothing is logged yet.</li>
+            <li data-en="<b>Read the color.</b> Green: every criterion is in range. Red: something is out, and the screen says what." data-es="<b>Lee el color.</b> Verde: todos los criterios en rango. Rojo: algo está fuera y la pantalla dice qué."><b>Read the color.</b> Green: every criterion is in range. Red: something is out, and the screen says what.</li>
+            <li data-en="<b>Press INSPECT.</b> It logs the reading once. With no part, or pressed twice, it is blocked." data-es="<b>Presiona INSPECCIONAR.</b> Registra la lectura una sola vez. Sin pieza, o dos veces, se bloquea."><b>Press INSPECT.</b> It logs the reading once. With no part, or pressed twice, it is blocked.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="d-row">
+      <div class="pn">
+        <h4 data-en="Inspection history" data-es="Historial de inspecciones">Inspection history</h4>
+        <div class="histbox"><table class="hist"><thead><tr><th>ID</th><th data-en="Time" data-es="Hora">Time</th><th data-en="Result" data-es="Resultado">Result</th><th data-en="Area" data-es="Área">Area</th><th data-en="Defect" data-es="Defecto">Defect</th></tr></thead><tbody id="histBody"><tr class="empty"><td colspan="5" data-en="No inspections yet" data-es="Sin inspecciones registradas">No inspections yet</td></tr></tbody></table></div>
+      </div>
+      <div class="pn">
+        <h4 data-en="Quality criteria" data-es="Criterios de calidad">Quality criteria</h4>
+        <ul class="crit" id="crit"></ul>
+      </div>
+    </div>
+    <div class="d-row">
+      <div class="pn">
+        <h4 data-en="Quality trend" data-es="Tendencia de calidad">Quality trend</h4>
+        <svg class="trend" viewBox="0 0 400 70" preserveAspectRatio="none" id="trend"><line x1="0" y1="35" x2="400" y2="35" stroke="#232838" stroke-dasharray="3 5"/><polyline id="trendLine" fill="none" stroke="#5cc8ff" stroke-width="2.2" points=""/></svg>
+        <div class="d-note" data-en="% of parts that pass, after each inspection" data-es="% de piezas que pasan, después de cada inspección">% of parts that pass, after each inspection</div>
+      </div>
+      <div class="pn">
+        <h4 data-en="Statistics" data-es="Estadísticas">Statistics</h4>
+        <div class="kp"><div><b id="nOk" style="color:var(--ok)">0</b><span data-en="✅ pass" data-es="✅ pasan">✅ pass</span></div><div><b id="nBad" style="color:var(--bad)">0</b><span data-en="❌ fail" data-es="❌ no pasan">❌ fail</span></div></div>
+        <svg class="gauge" viewBox="0 0 200 116" aria-label="Quality gauge">
+          <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#1a1f2c" stroke-width="16" stroke-linecap="round"/>
+          <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3" id="gArc"/>
+          <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#cc3300"/><stop offset=".6" stop-color="#ffaa00"/><stop offset="1" stop-color="#00cc66"/></linearGradient></defs>
+          <text x="100" y="92" text-anchor="middle" font-family="Inter Tight,Inter,sans-serif" font-size="30" font-weight="700" fill="#f1eee8" id="gTxt">0%</text>
+          <text x="100" y="112" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#7d8294" data-en="quality (pass)" data-es="calidad (pasa)">quality (pass)</text>
+        </svg>
+        <div class="ctrl"><button type="button" id="reset" data-en="🔄 Reset" data-es="🔄 Reiniciar">🔄 Reset</button><button type="button" id="csv" data-en="📥 Export CSV" data-es="📥 Exportar CSV">📥 Export CSV</button></div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div></section>
+
+<!-- FLOW -->
+<section id="flow"><div class="wrap">
+  <div class="k" data-en="Under the hood" data-es="Por dentro">Under the hood</div>
+  <h2 data-en="My Node-RED flow, <em>node by node.</em>" data-es="Mi flujo en Node-RED, <em>nodo por nodo.</em>">My Node-RED flow, <em>node by node.</em></h2>
+  <p class="sub" data-en="Two paths share the same data: one updates the screen with every reading; the other only runs when the operator presses INSPECT. Click a node to see what it does." data-es="Dos caminos comparten los mismos datos: uno actualiza la pantalla con cada lectura; el otro solo corre cuando el operador presiona INSPECCIONAR. Haz clic en un nodo para ver qué hace.">Two paths share the same data: one updates the screen with every reading; the other only runs when the operator presses INSPECT. Click a node to see what it does.</p>
+  <div class="flow">
+    <div class="flow-hint" data-en="← Swipe to see the whole flow →" data-es="← Desliza para ver todo el flujo →">← Swipe to see the whole flow →</div>
+    <div class="flow-scroll"><svg viewBox="0 0 1000 330" id="flowsvg" font-family="Inter,system-ui,sans-serif">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6378"/></marker></defs>
+      <g stroke="#5b6378" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+        <path d="M160 70 H222"/>
+        <path d="M402 70 C440 70 440 40 478 40"/><path d="M402 70 H478"/><path d="M402 70 C440 70 440 100 478 100"/>
+        <path d="M312 92 C312 140 312 150 312 182" stroke-dasharray="4 5"/>
+        <path d="M160 210 H222"/>
+        <path d="M402 210 C440 210 440 160 478 160"/><path d="M402 210 C440 210 440 200 478 200"/><path d="M402 210 C440 210 440 240 478 240"/><path d="M402 210 C440 210 440 280 478 280"/>
+        <path d="M658 160 H720"/><path d="M658 200 H720"/>
+      </g>
+      <text x="312" y="140" text-anchor="middle" font-size="11" fill="#7d8294"><tspan data-en="saves last reading" data-es="guarda la última lectura">saves last reading</tspan></text>
+      <g id="nodes"></g>
+      <text x="20" y="20" font-size="11.5" font-weight="600" letter-spacing="1.5" fill="#7d8294" data-en="EVERY READING" data-es="CADA LECTURA">EVERY READING</text>
+      <text x="20" y="320" font-size="11.5" font-weight="600" letter-spacing="1.5" fill="#7d8294" data-en="ONLY WHEN THE OPERATOR PRESSES INSPECT" data-es="SOLO CUANDO EL OPERADOR PRESIONA INSPECCIONAR">ONLY WHEN THE OPERATOR PRESSES INSPECT</text>
+    </svg></div>
+    <div class="finfo" id="finfo"><b id="fiT"></b><p id="fiD"></p></div>
+  </div>
+</div></section>
+
+<!-- METHOD -->
+<section id="method"><div class="wrap">
+  <div class="k" data-en="Team methodology" data-es="Metodología del equipo">Team methodology</div>
+  <h2 data-en="How we got to the solution." data-es="Cómo llegamos a la solución.">How we got to the solution.</h2>
+  <div class="grid3" style="margin-top:20px">
+    <div class="card rv"><h3 data-en="Technology scouting" data-es="Vigilancia tecnológica">Technology scouting</h3><p data-en="We compared commercial vision systems (very precise, but expensive per station), open-source Python + OpenCV, and deep-learning models like YOLO. Open source fit the budget and the timeline." data-es="Comparamos sistemas de visión comerciales (muy precisos, pero caros por estación), Python + OpenCV de código abierto y modelos de deep learning como YOLO. El código abierto encajó con el presupuesto y los tiempos.">We compared commercial vision systems (very precise, but expensive per station), open-source Python + OpenCV, and deep-learning models like YOLO. Open source fit the budget and the timeline.</p></div>
+    <div class="card rv"><h3 data-en="Blue Ocean · ERRC grid" data-es="Océano azul · matriz ERIC">Blue Ocean · ERRC grid</h3><p data-en="Eliminate manual instruments and visual judgment. Reduce cycle time and fatigue errors. Raise accessibility and traceability. Create a traffic-light interface, alerts and CSV export." data-es="Eliminar instrumentos manuales y el juicio visual. Reducir el tiempo de ciclo y los errores por fatiga. Incrementar accesibilidad y trazabilidad. Crear una interfaz de semáforo, alertas y exportación CSV.">Eliminate manual instruments and visual judgment. Reduce cycle time and fatigue errors. Raise accessibility and traceability. Create a traffic-light interface, alerts and CSV export.</p></div>
+    <div class="card rv"><h3>SCAMPER</h3><p data-en="We used it to generate improvement ideas for the inspection, from replacing the manual instruments with a camera to adapting the interface for operators with disabilities." data-es="Lo usamos para generar ideas de mejora de la inspección, desde sustituir los instrumentos manuales por una cámara hasta adaptar la interfaz para operadores con discapacidad.">We used it to generate improvement ideas for the inspection, from replacing the manual instruments with a camera to adapting the interface for operators with disabilities.</p></div>
+    <div class="card rv"><h3 data-en="KPIs" data-es="KPIs">KPIs</h3><p data-en="Targets we set and met with the prototype: cycle time under 5 s (1–2 s achieved), one button to register, and 100% of inspections logged automatically." data-es="Metas que definimos y cumplimos con el prototipo: tiempo de ciclo menor a 5 s (logramos 1–2 s), un botón para registrar y 100% de las inspecciones registradas automáticamente.">Targets we set and met with the prototype: cycle time under 5 s (1–2 s achieved), one button to register, and 100% of inspections logged automatically.</p></div>
+    <div class="card rv"><h3 data-en="Risk matrix" data-es="Matriz de riesgos">Risk matrix</h3><p data-en="Variable lighting, tilted parts, lost MQTT connection, a dirty lens… each with its mitigation. Double counting was already solved by the inspection lock in the dashboard." data-es="Iluminación variable, piezas inclinadas, pérdida de conexión MQTT, lente sucio… cada uno con su mitigación. El doble registro ya quedó resuelto con el bloqueo de inspección del dashboard.">Variable lighting, tilted parts, lost MQTT connection, a dirty lens… each with its mitigation. Double counting was already solved by the inspection lock in the dashboard.</p></div>
+    <div class="card rv"><h3 data-en="Agile rollout plan" data-es="Plan ágil de implementación">Agile rollout plan</h3><p data-en="Three sprints after the prototype: validate on the line, add accessibility and robustness (voice alerts, a poka-yoke fixture), then scale and connect to a manufacturing execution system." data-es="Tres sprints después del prototipo: validar en línea, sumar accesibilidad y robustez (alertas de voz, un soporte poka-yoke) y después escalar y conectar a un sistema de ejecución de manufactura.">Three sprints after the prototype: validate on the line, add accessibility and robustness (voice alerts, a poka-yoke fixture), then scale and connect to a manufacturing execution system.</p></div>
+  </div>
+</div></section>
+
+<!-- ROLE -->
+<section id="role"><div class="wrap role">
+  <div>
+    <div class="k" data-en="My role" data-es="Mi rol">My role</div>
+    <h2 data-en="I configured the <em>Node-RED dashboard.</em>" data-es="Configuré el <em>dashboard en Node-RED.</em>">I configured the <em>Node-RED dashboard.</em></h2>
+    <p data-en="Team of four students. I owned the part the operator actually sees and touches:" data-es="Equipo de cuatro estudiantes. Me encargué de la parte que el operador ve y usa:">Team of four students. I owned the part the operator actually sees and touches:</p>
+    <ul>
+      <li data-en="<b>The processing flow:</b> it receives each reading over MQTT, filters out reflections and shadows, and checks area, perimeter and position against calibratable tolerances." data-es="<b>El flujo de procesamiento:</b> recibe cada lectura por MQTT, descarta reflejos y sombras, y revisa área, perímetro y posición contra tolerancias calibrables."><b>The processing flow:</b> it receives each reading over MQTT, filters out reflections and shadows, and checks area, perimeter and position against calibratable tolerances.</li>
+      <li data-en="<b>The accessible interface:</b> traffic light, criteria, one big button, history, statistics, trend chart and failure alerts." data-es="<b>La interfaz accesible:</b> semáforo, criterios, un botón grande, historial, estadísticas, gráfica de tendencia y alertas de falla."><b>The accessible interface:</b> traffic light, criteria, one big button, history, statistics, trend chart and failure alerts.</li>
+      <li data-en="<b>The inspection lock:</b> a part is only logged when the operator presses the button, and never twice." data-es="<b>El bloqueo de inspección:</b> una pieza solo se registra cuando el operador presiona el botón, y nunca dos veces."><b>The inspection lock:</b> a part is only logged when the operator presses the button, and never twice.</li>
+      <li data-en="<b>Traceability:</b> reset and one-click CSV export of the history." data-es="<b>Trazabilidad:</b> reinicio y exportación del historial a CSV en un clic."><b>Traceability:</b> reset and one-click CSV export of the history.</li>
+    </ul>
+  </div>
+  <div>
+    <div class="k" data-en="What I learned" data-es="Lo que aprendí">What I learned</div>
+    <div class="card rv" style="margin-top:12px"><h3 data-en="Accessibility starts on day one" data-es="La accesibilidad empieza desde el día uno">Accessibility starts on day one</h3><p data-en="Designing for operators with disabilities made the screen simpler for everyone: one button, big colors, no small text to read." data-es="Diseñar para operadores con discapacidad hizo la pantalla más simple para todos: un botón, colores grandes, nada de letra chica.">Designing for operators with disabilities made the screen simpler for everyone: one button, big colors, no small text to read.</p></div>
+    <div class="card rv" style="margin-top:12px"><h3 data-en="Keep a human in the loop" data-es="Dejar a la persona en control">Keep a human in the loop</h3><p data-en="Logging every camera reading would have counted the same part many times. Letting the operator confirm with one press, plus a lock, made the data trustworthy." data-es="Registrar cada lectura de la cámara habría contado la misma pieza muchas veces. Que el operador confirme con un botón, más un bloqueo, hizo que los datos fueran confiables.">Logging every camera reading would have counted the same part many times. Letting the operator confirm with one press, plus a lock, made the data trustworthy.</p></div>
+    <div class="card rv" style="margin-top:12px"><h3 data-en="The environment matters as much as the code" data-es="El entorno pesa tanto como el código">The environment matters as much as the code</h3><p data-en="Most errors came from light and part position, not the algorithm. Next steps: fixed LED light, a poka-yoke fixture, and calibrating pixels to millimeters." data-es="La mayoría de los errores venían de la luz y la posición de la pieza, no del algoritmo. Siguientes pasos: luz LED fija, un soporte poka-yoke y calibrar píxeles a milímetros.">Most errors came from light and part position, not the algorithm. Next steps: fixed LED light, a poka-yoke fixture, and calibrating pixels to millimeters.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer class="wrap foot">
+  <span data-en="Academic project · Tecnológico de Monterrey · Process Conceptualization with an Innovative Approach · 2026 · No confidential company data included. Illustrations, values and tolerances are illustrative." data-es="Proyecto académico · Tecnológico de Monterrey · Conceptualización de procesos con enfoque innovador · 2026 · No incluye datos confidenciales de la empresa. Ilustraciones, valores y tolerancias son ilustrativos.">Academic project · Tecnológico de Monterrey · Process Conceptualization with an Innovative Approach · 2026 · No confidential company data included. Illustrations, values and tolerances are illustrative.</span>
+  <a href="/#projects" data-en="← Back to all projects" data-es="← Volver a todos los proyectos">← Back to all projects</a>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement,lb=document.getElementById("lng");
+  function L(){return root.lang==="es";}
+  function setLang(l){root.lang=l;document.querySelectorAll("[data-en]").forEach(function(e){var v=e.getAttribute("data-"+l);if(v!==null)e.innerHTML=v;});
+    lb.setAttribute("aria-label",l==="es"?"Switch to English":"Cambiar a español");if(window.__idxLang)window.__idxLang(l);document.title=l==="es"?"CINIA · Estación de inspección por visión · José Rodrigo Ramos":"CINIA · Vision inspection station · José Rodrigo Ramos";
+    if(window.__demoRefresh)window.__demoRefresh();if(window.__flowRefresh)window.__flowRefresh();}
+  lb.addEventListener("click",function(){var l=L()?"en":"es";setLang(l);try{localStorage.setItem("lang",l)}catch(e){}});
+  document.getElementById("thm").addEventListener("click",function(){var t=root.getAttribute("data-theme")==="light"?"dark":"light";root.setAttribute("data-theme",t);try{localStorage.setItem("theme",t)}catch(e){}thmLbl();});
+  function thmLbl(){var es=root.lang==="es",d=root.getAttribute("data-theme")!=="light";document.getElementById("thm").setAttribute("aria-label",d?(es?"Cambiar a modo claro":"Switch to light mode"):(es?"Cambiar a modo oscuro":"Switch to dark mode"));}thmLbl();
+
+  /* reveal + pause offscreen */
+  var IO="IntersectionObserver" in window;
+  if(IO){var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");ro.unobserve(e.target);}});},{rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".rv").forEach(function(el){ro.observe(el);});}
+  else document.querySelectorAll(".rv").forEach(function(el){el.classList.add("in");});
+
+  /* ================= DEMO (same logic as the Node-RED flow) ================= */
+  var TOL={area_min:9000,area_max:11500,per_min:520,per_max:620,cx_min:300,cx_max:340,cy_min:165,cy_max:205}; /* illustrative */
+  var PRESENCE={x0:220,x1:420,y0:90,y1:270};
+  var idn=0,piece="none",last=null,locked=false,hist=[],stats={ok:0,bad:0},trend=[],seq=0,visible=true,demoBox=document.getElementById("demo-box");
+  function rnd(a){return (Math.random()*2-1)*a;}
+  var T={en:{none:"NO PART",ok:"PASS",bad:"FAIL",conf:"Confidence",wait:"WAITING FOR PART…",live:"LIVE · reading",
+      crit:{objeto_detectado:"Object detected",area:"Area in range",per:"Perimeter in range",cx:"Centroid X in zone",cy:"Centroid Y in zone"},
+      def:{area:"Area out of tolerance",per:"Perimeter out of tolerance",cx:"Centroid X out of zone",cy:"Centroid Y out of zone"},
+      noread:"No reading yet.",nopart:"Not registered: no part in front of the camera.",lockd:"Part already inspected. Remove it and place the next one.",
+      regok:"Inspection registered: PASS",regbad:"Inspection registered: FAIL",empty:"No inspections yet",alert:"⚠️ FAILURE DETECTED",reset:"Dashboard reset."},
+    es:{none:"SIN PIEZA",ok:"PASA",bad:"NO PASA",conf:"Confianza",wait:"ESPERANDO PIEZA…",live:"EN VIVO · lectura",
+      crit:{objeto_detectado:"Objeto detectado",area:"Área en rango",per:"Perímetro en rango",cx:"Centroide X en zona",cy:"Centroide Y en zona"},
+      def:{area:"Área fuera de tolerancia",per:"Perímetro fuera de tolerancia",cx:"Centroide X fuera de zona",cy:"Centroide Y fuera de zona"},
+      noread:"Todavía no hay lectura.",nopart:"No se registró: no hay pieza frente a la cámara.",lockd:"Pieza ya inspeccionada. Retírala y coloca la siguiente.",
+      regok:"Inspección registrada: PASA",regbad:"Inspección registrada: NO PASA",empty:"Sin inspecciones registradas",alert:"⚠️ FALLA DETECTADA",reset:"Dashboard reiniciado."}};
+  function t(){return T[L()?"es":"en"];}
+
+  function read(){ /* simulated output of the Python/OpenCV script */
+    if(piece==="none")return {estado:"SIN_PIEZA",area:0,per:0,cx:0,cy:0,scale:1};
+    var b={good:{a:10200,p:570,cx:320,cy:186,s:1},big:{a:12900,p:648,cx:322,cy:184,s:1.13},shift:{a:10150,p:568,cx:372,cy:150,s:1}}[piece];
+    return {estado:"OK",area:Math.round(b.a+rnd(180)),per:Math.round(b.p+rnd(6)),cx:Math.round(b.cx+rnd(3)),cy:Math.round(b.cy+rnd(3)),scale:b.s};
+  }
+  function normalize(p){ /* "Normalizar resultado de visión" */
+    var present=p.estado==="OK"&&p.area>0&&p.per>0&&p.cx>=PRESENCE.x0&&p.cx<=PRESENCE.x1&&p.cy>=PRESENCE.y0&&p.cy<=PRESENCE.y1;
+    if(!present){locked=false;return {res:"none",p:p,crit:{objeto_detectado:false,area:false,per:false,cx:false,cy:false},conf:0,def:null};}
+    var c={objeto_detectado:true,area:p.area>=TOL.area_min&&p.area<=TOL.area_max,per:p.per>=TOL.per_min&&p.per<=TOL.per_max,cx:p.cx>=TOL.cx_min&&p.cx<=TOL.cx_max,cy:p.cy>=TOL.cy_min&&p.cy<=TOL.cy_max};
+    var f=Object.keys(c).filter(function(k){return !c[k];});
+    return {res:f.length?"bad":"ok",p:p,crit:c,conf:f.length?0.8:0.9,def:f.length?f[0]:null,n:f.length};
+  }
+  var $=function(id){return document.getElementById(id);};
+  function render(){
+    var tt=t(),r=last;if(!r)return;
+    var g=$("part");
+    if(r.res==="none"&&piece==="none"){g.style.display="none";$("camtxt").textContent=tt.wait;}
+    else{g.style.display="";g.setAttribute("transform","translate("+r.p.cx+","+(r.p.cy-8)+") scale("+(r.p.scale||1)+")");
+      $("partContour").setAttribute("stroke",r.res==="ok"?"#00ff88":"#ff5c50");$("camtxt").textContent=tt.live+" #"+(seq%1000);}
+    var box=$("resBox");box.className="res "+r.res;$("resBig").textContent=tt[r.res];
+    $("resSm").textContent=r.res==="none"?"—":"A: "+r.p.area.toLocaleString("en-US")+" px² · P: "+r.p.per+" px";
+    $("confBar").style.width=(r.conf*100)+"%";$("confBar").style.background=r.res==="ok"?"#3fe08f":"#ff5c50";
+    $("confTxt").textContent=tt.conf+" "+(r.conf?(r.conf*100).toFixed(0)+"%":"—");
+    $("defect").textContent=r.def&&r.def!=="objeto_detectado"?"⚠ "+tt.def[r.def]:"";
+    var cr=$("chipRes");cr.textContent="● "+tt[r.res];cr.style.color=r.res==="ok"?"#3fe08f":r.res==="bad"?"#ff5c50":"#8a90a2";
+    $("chipVals").textContent="A: "+r.p.area+" · P: "+r.p.per+" · C: ("+r.p.cx+", "+r.p.cy+")";
+    var ul=$("crit"),html="";Object.keys(r.crit).forEach(function(k){var v=r.crit[k];html+='<li class="'+(r.res==="none"?"":v?"y":"n")+'"><span>'+tt.crit[k]+"</span><b>"+(r.res==="none"?"·":v?"✔":"✖")+"</b></li>";});ul.innerHTML=html;
+  }
+  function renderLog(){
+    var tt=t(),tb=$("histBody");
+    if(!hist.length){tb.innerHTML='<tr class="empty"><td colspan="5">'+tt.empty+"</td></tr>";}
+    else tb.innerHTML=hist.slice(0,10).map(function(h){return "<tr><td>"+h.id+"</td><td>"+h.time+'</td><td><span class="r '+h.res+'">'+tt[h.res]+"</span></td><td>"+h.area.toLocaleString("en-US")+"</td><td>"+(h.def?tt.def[h.def]:"—")+"</td></tr>";}).join("");
+    $("nOk").textContent=stats.ok;$("nBad").textContent=stats.bad;
+    var tot=stats.ok+stats.bad,q=tot?stats.ok/tot*100:0;$("gTxt").textContent=(tot?q.toFixed(0):0)+"%";$("gArc").setAttribute("stroke-dashoffset",(251.3*(1-q/100)).toFixed(1));
+    var pts=trend.slice(-20),n=pts.length;$("trendLine").setAttribute("points",pts.map(function(v,i){return (n<2?200:i*(400/(Math.max(n,2)-1))).toFixed(1)+","+(66-v*0.62).toFixed(1);}).join(" "));
+  }
+  var stKey=null,stCls="";function status(key,cls){stKey=key;stCls=cls||"";var s=$("status");s.textContent=key?t()[key]:"";s.className="status "+stCls;}
+  var toastT;function toast(msg){var e=$("toast");e.textContent=msg;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove("on");},3200);}
+  function tick(){if(!visible||document.hidden)return;seq++;last=normalize(read());render();}
+  /* place buttons */
+  [].forEach.call(document.querySelectorAll(".pb"),function(b){b.addEventListener("click",function(){
+    [].forEach.call(document.querySelectorAll(".pb"),function(x){x.setAttribute("aria-pressed","false");});b.setAttribute("aria-pressed","true");
+    piece=b.getAttribute("data-p");seq++;last=normalize(read());render();status(null);});});
+  /* INSPECT: "Tomar última lectura para inspección" */
+  $("inspect").addEventListener("click",function(){
+    var tt=t();
+    if(!last){status("noread","warn");return;}
+    if(last.res==="none"){status("nopart","");return;}
+    if(locked){status("lockd","warn");return;}
+    locked=true;
+    var d=new Date(),time=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2);
+    idn++;hist.unshift({id:"VIS-"+(1000+idn),time:time,res:last.res,area:last.p.area,per:last.p.per,cx:last.p.cx,cy:last.p.cy,def:last.def&&last.def!=="objeto_detectado"?last.def:null,conf:last.conf});
+    if(hist.length>50)hist=hist.slice(0,50);
+    if(last.res==="ok")stats.ok++;else{stats.bad++;toast(tt.alert+" · "+(last.def?tt.def[last.def]:""));}
+    trend.push((stats.ok/(stats.ok+stats.bad))*100);
+    status(last.res==="ok"?"regok":"regbad",last.res==="ok"?"ok":"bad");renderLog();
+  });
+  $("reset").addEventListener("click",function(){idn=0;hist=[];stats={ok:0,bad:0};trend=[];locked=false;renderLog();status("reset","");});
+  $("csv").addEventListener("click",function(){
+    var csv="ID,Time,Result,Area_px2,Perimeter_px,Centroid,Defect,Confidence\n"+hist.map(function(h){return [h.id,h.time,h.res==="ok"?"PASS":"FAIL",h.area,h.per,'"('+h.cx+","+h.cy+')"','"'+(h.def?T.en.def[h.def]:"-")+'"',h.conf].join(",");}).join("\n");
+    var blob=new Blob([csv],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="inspection_history_demo.csv";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+  });
+  if(IO){new IntersectionObserver(function(es){es.forEach(function(e){visible=e.isIntersecting;demoBox.classList.toggle("off",!visible);});}).observe(demoBox);}
+  window.__demoRefresh=function(){if(last)render();renderLog();status(stKey,stCls);};
+  last=normalize(read());render();renderLog();
+  setInterval(tick,700);
+
+  /* ================= FLOW DIAGRAM ================= */
+  var N=[
+    {id:"mqtt",x:20,y:48,w:140,c:"#a78bfa",en:["MQTT in","Subscribes to the vision topic and receives each reading: area, perimeter, centroid and the camera image."],es:["MQTT entrada","Se suscribe al tópico de visión y recibe cada lectura: área, perímetro, centroide y la imagen de la cámara."]},
+    {id:"norm",x:222,y:48,w:180,c:"#ff4d63",en:["Normalize result","The core of the flow. Parses the message, discards reflections or shadows (no part), checks each criterion against calibratable tolerances and decides PASS or FAIL, with the main defect."],es:["Normalizar resultado","El corazón del flujo. Lee el mensaje, descarta reflejos o sombras (sin pieza), revisa cada criterio contra tolerancias calibrables y decide PASA o NO PASA, con el defecto principal."]},
+    {id:"cam",x:478,y:22,w:180,c:"#5cc8ff",en:["Camera view","Shows the live image with the region of interest, the result and the measured values."],es:["Vista de cámara","Muestra la imagen en vivo con la región de interés, el resultado y los valores medidos."]},
+    {id:"res",x:478,y:58,w:180,c:"#5cc8ff",en:["Result panel","Big green or red traffic light, confidence bar and main defect, readable from a distance."],es:["Panel de resultado","Semáforo grande verde o rojo, barra de confianza y defecto principal, legible a distancia."]},
+    {id:"crit",x:478,y:94,w:180,c:"#5cc8ff",en:["Criteria","Each check with a ✔ or ✖, so the operator knows why a part failed."],es:["Criterios","Cada revisión con ✔ o ✖, para que el operador sepa por qué falló una pieza."]},
+    {id:"btn",x:20,y:188,w:140,c:"#3fe08f",en:["INSPECT button","One big button: the only action the operator needs."],es:["Botón INSPECCIONAR","Un solo botón grande: la única acción que necesita el operador."]},
+    {id:"lock",x:222,y:188,w:180,c:"#ff4d63",en:["Take last reading + lock","Uses the last saved reading. It does nothing if there is no part, refuses a part that was already inspected, and locks the part until it is removed. This is what prevents double counting."],es:["Tomar última lectura + bloqueo","Usa la última lectura guardada. No hace nada si no hay pieza, rechaza una pieza ya inspeccionada y la bloquea hasta que se retire. Esto es lo que evita el doble registro."]},
+    {id:"hist",x:478,y:142,w:180,c:"#94a3b8",en:["Save history","Adds the inspection to a history of the last 50, shown in a table."],es:["Guardar historial","Agrega la inspección a un historial de las últimas 50, que se muestra en una tabla."]},
+    {id:"stats",x:478,y:182,w:180,c:"#94a3b8",en:["Update statistics","Counts parts that pass and fail and updates the % quality gauge."],es:["Actualizar estadísticas","Cuenta las piezas que pasan y las que no, y actualiza el medidor de % de calidad."]},
+    {id:"chart",x:478,y:222,w:180,c:"#94a3b8",en:["Trend chart","Plots each registered inspection over time."],es:["Gráfica de tendencia","Grafica cada inspección registrada a lo largo del tiempo."]},
+    {id:"alert",x:478,y:262,w:180,c:"#ff5c50",en:["Failure alert","When a part fails, shows a notification with the defect and its values."],es:["Alerta de falla","Cuando una pieza no pasa, muestra una notificación con el defecto y sus valores."]},
+    {id:"tbl",x:720,y:142,w:150,c:"#5cc8ff",en:["History table + CSV","The table on screen, plus a one-click CSV export for quality records."],es:["Tabla + CSV","La tabla en pantalla, más exportación a CSV en un clic para los registros de calidad."]},
+    {id:"gauge",x:720,y:182,w:150,c:"#5cc8ff",en:["Counters + gauge","Pass and fail counters and the % quality gauge."],es:["Contadores + medidor","Contadores de piezas que pasan y que no, y el medidor de % de calidad."]}
+  ];
+  var g=document.getElementById("nodes"),SVGNS="http://www.w3.org/2000/svg",sel="norm";
+  function draw(){var lang=L()?"es":"en";g.innerHTML="";N.forEach(function(n){
+    var e=document.createElementNS(SVGNS,"g");e.setAttribute("class","node"+(n.id===sel?" sel":""));e.setAttribute("tabindex","0");e.setAttribute("role","button");
+    var r=document.createElementNS(SVGNS,"rect");r.setAttribute("x",n.x);r.setAttribute("y",n.y);r.setAttribute("width",n.w);r.setAttribute("height",30);r.setAttribute("rx",7);r.setAttribute("fill","#141824");r.setAttribute("stroke","#323849");
+    var s=document.createElementNS(SVGNS,"rect");s.setAttribute("x",n.x);s.setAttribute("y",n.y);s.setAttribute("width",8);s.setAttribute("height",30);s.setAttribute("rx",3);s.setAttribute("fill",n.c);
+    var tx=document.createElementNS(SVGNS,"text");tx.setAttribute("x",n.x+16);tx.setAttribute("y",n.y+19.5);tx.setAttribute("font-size","12.5");tx.setAttribute("font-weight","600");tx.setAttribute("fill","#e6e3dc");tx.textContent=n[lang][0];
+    e.appendChild(r);e.appendChild(s);e.appendChild(tx);
+    function pick(){sel=n.id;draw();}
+    e.addEventListener("click",pick);e.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();pick();}});
+    g.appendChild(e);});
+    var cur=N.filter(function(n){return n.id===sel;})[0][lang];document.getElementById("fiT").textContent=cur[0];document.getElementById("fiD").textContent=cur[1];}
+  window.__flowRefresh=draw;
+  setLang(L()?"es":"en");
+})();
+</script>
+
+<script>
+(function(){var box=document.getElementById("idx"),b=document.getElementById("idx-b"),p=document.getElementById("idx-p");
+  document.body.id=document.body.id||"top";
+  var items=[["#top","Top","Inicio"]];
+  [].forEach.call(document.querySelectorAll("main section[id]"),function(sec){var k=sec.querySelector(".k");if(k)items.push(["#"+sec.id,k.getAttribute("data-en"),k.getAttribute("data-es")]);});
+  items.forEach(function(x){var a=document.createElement("a");a.href=x[0];a.textContent=x[1];p.appendChild(a);});
+  var links=[].slice.call(p.querySelectorAll("a"));
+  window.__idxLang=function(l){links.forEach(function(a,i){a.textContent=items[i][l==="es"?2:1];});};
+  if(document.documentElement.lang==="es")window.__idxLang("es");
+  function set(o){box.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false");}
+  b.addEventListener("click",function(e){e.stopPropagation();set(!box.classList.contains("open"));});
+  links.forEach(function(a){a.addEventListener("click",function(){set(false);});});
+  document.addEventListener("click",function(e){if(!box.contains(e.target))set(false);});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&box.classList.contains("open")){set(false);b.focus();}});
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute("href"));});
+  function spy(){var y=innerHeight*.35,cur=0;secs.forEach(function(s,i){if(s&&i>0&&s.getBoundingClientRect().top<=y)cur=i;});links.forEach(function(a,i){a.classList.toggle("cur",i===cur);});}
+  addEventListener("scroll",spy,{passive:true});spy();})();
+</script>
+
+<script>
+(function(){var el=document.querySelector(".bf-time");if(!el)return;
+ if(!("IntersectionObserver" in window)){el.classList.add("in");return;}
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){el.classList.add("in");io.disconnect();}});},{threshold:.35});io.observe(el);})();
+</script>
+</body>
+</html>
