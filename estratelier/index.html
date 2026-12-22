@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head><script>/* perf: cap JS animations at ~30 fps */(function(){var R=window.requestAnimationFrame,C=window.cancelAnimationFrame;if(!R||window.__fpsCap)return;window.__fpsCap=1;var Q={},n=0,last=0,on=false;function tick(t){on=false;if(t-last<31){on=true;R(tick);return;}last=t;var q=Q;Q={};for(var k in q)if(q.hasOwnProperty(k)){try{q[k](t);}catch(e){setTimeout(function(){throw e;});}}}window.requestAnimationFrame=function(cb){n++;Q[n]=cb;if(!on){on=true;R(tick);}return n;};window.cancelAnimationFrame=function(id){delete Q[id];};})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estratelier · Should it open? · José Rodrigo Ramos</title>
+<meta name="description" content="Academic feasibility study for Estratelier, a consulting and training firm planned for Monterrey: market, technical and financial analysis, with an interactive viability simulator built on invented numbers.">
+<meta property="og:title" content="Estratelier · Should it open?">
+<meta property="og:description" content="A feasibility study for a consulting firm that does not exist yet. Market study + interactive viability simulator.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ramosgarciajoserodrigo-lab.github.io/estratelier/">
+<meta property="og:image" content="https://ramosgarciajoserodrigo-lab.github.io/estratelier/og.jpg?v=1">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Should it open? · Estratelier feasibility study · José Rodrigo Ramos García">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ramosgarciajoserodrigo-lab.github.io/estratelier/og.jpg?v=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>(function(){var t,l;try{t=localStorage.getItem("theme");l=localStorage.getItem("lang")}catch(e){}if(t!=="light"&&t!=="dark")t="dark";document.documentElement.setAttribute("data-theme",t);if(l==="es")document.documentElement.lang="es";})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400..800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0a0b10;--bg-2:#0e1017;--panel:#12151e;--panel-2:#181c27;--line:#242938;--line-2:#323849;--fg:#f1eee8;--fg-2:#bcc0ca;--fg-3:#8a8fa0;--amber:#36e27b;--melt:#ff7a2f;--arc:#7fd3ff;--ok:#4fd89b;--bad:#ff6b5e;
+  --head:"Sora","Inter",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+html[data-theme="light"]{--bg:#f6f5f1;--bg-2:#eeece6;--panel:#ffffff;--panel-2:#f3f1ec;--line:#e2ded5;--line-2:#d1ccc1;--fg:#15171e;--fg-2:#3f4452;--fg-3:#5b606e;--amber:#13733a;--melt:#b8460f;--arc:#136f8a;--ok:#127a4c;--bad:#c2331f;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+/* header */
+.top{display:none;position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--head);font-weight:700;font-size:16px}
+.brand svg{width:24px;height:24px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav a.back{font-size:14px;color:var(--fg-2);text-decoration:none;margin-right:6px}
+.nav a.back:hover{color:var(--amber)}
+.tb{height:36px;min-width:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--panel);color:var(--fg-2);font:600 13px var(--body);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.tb:hover{border-color:var(--amber);color:var(--fg)}
+.tb svg{width:16px;height:16px}
+/* sections */
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.k{font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+h1{font-family:var(--head);font-weight:700;font-size:clamp(34px,5.4vw,58px);line-height:1.03;letter-spacing:-.025em;margin:12px 0 16px}
+h1 em,h2 em{font-style:normal;color:var(--amber)}
+.nw{white-space:nowrap}
+h2{font-family:var(--head);font-weight:700;font-size:clamp(26px,3.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin:8px 0 12px}
+h3{font-family:var(--head);font-weight:700;font-size:19px;margin:0 0 6px}
+p{line-height:1.65;color:var(--fg-2);margin:0 0 12px}
+.lead{font-size:18.5px;max-width:780px}
+.sub{font-size:16px;max-width:760px}
+.hero{padding:44px 0 48px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:center}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.tag{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line-2);color:var(--fg-2);background:var(--panel)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:30px}
+.stat{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.stat b{display:block;font-family:var(--head);font-size:28px;color:var(--fg)}
+.stat span{font-size:13px;color:var(--fg-3)}
+.stat.lit{border-color:color-mix(in srgb,var(--amber) 55%,transparent)}
+.stat.lit b{color:var(--amber)}
+.ill{border-radius:20px;border:1px solid var(--line-2);background:linear-gradient(180deg,#121520,#0a0b10);overflow:hidden}
+.ill svg{display:block;width:100%;height:auto}
+.cap{font-size:12.5px;color:var(--fg-3);margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.card p{font-size:15px;margin:0}
+.card .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;margin-bottom:12px;background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber)}
+.card .ic svg{width:20px;height:20px}
+/* role */
+.role{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.role ul{margin:0;padding-left:18px;color:var(--fg-2);line-height:1.7}
+.role li b{color:var(--fg)}
+.foot{padding:26px 0 40px;font-size:13px;color:var(--fg-3);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot a{color:var(--fg-2)}
+
+
+/* ===== hero v2 (same layout as Traffic Light / Ternium) ===== */
+.hero{position:relative;overflow:hidden;min-height:560px;display:flex;align-items:flex-end;padding:120px 0 44px;isolation:isolate;border-bottom:0}
+.hero .scene{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(7,10,18,.92) 0%,rgba(7,10,18,.7) 38%,rgba(7,10,18,0) 70%),linear-gradient(0deg,var(--bg) 0%,rgba(7,10,18,0) 30%)}
+html[data-theme="light"] .hero:after{background:linear-gradient(90deg,rgba(246,245,241,.95) 0%,rgba(246,245,241,.74) 38%,rgba(246,245,241,0) 70%),linear-gradient(0deg,var(--bg) 0%,rgba(246,245,241,0) 30%)}
+.hero .wrap{width:100%}
+.hero h1{font-size:clamp(38px,6.2vw,70px);font-weight:700;letter-spacing:-.02em;margin:14px 0 16px;max-width:13ch;line-height:1.02}
+.hero .k{font-size:13px;letter-spacing:.18em}
+.hero .lead{max-width:54ch}
+.hero .stats{margin-top:34px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--fg-3);margin-top:18px;max-width:620px}
+/* floating nav (same as Traffic Light / Ternium, CINIA red) */
+/* Nav */
+.back-home{position:fixed;z-index:60;top:calc(14px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px));display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(7,10,18,.82);backdrop-filter:blur(8px);border:1px solid #36e27b;color:#36e27b;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.45);transition:transform .2s,background .2s}
+.back-home:hover,.back-home:focus-visible{transform:translateX(-3px);background:#36e27b;color:#04170b;outline:none}
+.tr{position:fixed;z-index:60;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));display:flex;align-items:center;gap:10px}
+.lng{position:relative;display:inline-flex;padding:3px;border-radius:999px;background:rgba(7,10,18,.82);backdrop-filter:blur(8px);border:1px solid #36e27b;cursor:pointer;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:600}
+.lng span{padding:5px 10px;border-radius:999px;color:var(--fg-2);transition:background .2s,color .2s}
+html[lang="en"] .lng span[data-l="en"],html[lang="es"] .lng span[data-l="es"]{background:#36e27b;color:#04170b}
+.lng:focus-visible{outline:2px solid #36e27b;outline-offset:2px}
+.idx{position:relative;flex:none}
+.idx-b{display:inline-flex;align-items:center;gap:7px;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:600;color:#04170b;background:#36e27b;border:0;border-radius:8px;padding:7px 11px;cursor:pointer;transition:filter .2s;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.idx-b:hover{filter:brightness(1.08)}
+.idx-b:focus-visible{outline:2px solid #f3efe6;outline-offset:2px}
+.idx-b svg{width:15px;height:15px}
+.idx-b .chev{width:12px;height:12px;transition:transform .2s}
+.idx.open .idx-b .chev{transform:rotate(180deg)}
+.idx-p{display:none;position:absolute;right:0;top:calc(100% + 10px);min-width:230px;max-height:calc(100vh - 90px);overflow:auto;background:#11131b;border:1px solid #2a2f3d;border-radius:14px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.idx.open .idx-p{display:block;animation:idxin .18s ease-out}
+.idx-p .il{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:#7d8597;padding:6px 10px 8px}
+.idx-p a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:#aab1c0;text-decoration:none;font-size:15px;font-family:inherit}
+.idx-p a:before{content:"";width:6px;height:6px;border-radius:50%;background:#2a2f3d;flex:none;transition:background .2s}
+.idx-p a:hover,.idx-p a:focus-visible{background:#1a1e29;color:#f3efe6;outline:none}
+.idx-p a.cur{color:#f3efe6}
+.idx-p a.cur:before{background:#36e27b;box-shadow:0 0 8px #36e27b}
+@media (max-width:640px){.idx-b{padding:7px 9px}.idx-b .chev{display:none}.tr{gap:8px}}
+.thm{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:999px;cursor:pointer;padding:0;color:#36e27b;background:rgba(7,10,18,.82);border:1px solid #36e27b;backdrop-filter:blur(8px);transition:transform .2s}
+.thm:hover{transform:rotate(-12deg)}
+.thm:focus-visible{outline:2px solid #36e27b;outline-offset:2px}
+.thm svg{width:17px;height:17px;grid-area:1/1}
+html[data-theme="dark"] .thm .i-moon,html[data-theme="light"] .thm .i-sun{display:none}
+.back-home,.lng,.thm{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.back-home,.lng,.thm{background:rgba(7,10,18,.94)}
+.back-home{font-weight:700}
+html[data-theme="dark"] .lng span{color:#ece6dc}
+html[data-theme="dark"] .back-home{color:#36e27b;border-width:1.5px}
+html[data-theme="light"] .back-home,html[data-theme="light"] .lng,html[data-theme="light"] .thm{background:rgba(255,255,255,.94);border-color:#13733a;box-shadow:0 6px 18px rgba(20,20,30,.12)}
+html[data-theme="light"] .back-home,html[data-theme="light"] .thm{color:#13733a}
+html[data-theme="light"] .back-home:hover,html[data-theme="light"] .back-home:focus-visible{background:#36e27b;color:#04170b}
+html[data-theme="light"] .lng span{color:#5b6070}
+html[data-theme="light"] .idx-b{box-shadow:0 6px 18px rgba(20,20,30,.15)}
+html[data-theme="light"] .idx-p{background:#ffffff;border-color:#ddd7cc;box-shadow:0 18px 40px -12px rgba(21,23,30,.25)}
+html[data-theme="light"] .idx-p .il{color:#6f7483}
+html[data-theme="light"] .idx-p a{color:#474c5b}
+html[data-theme="light"] .idx-p a:before{background:#d1ccc1}
+html[data-theme="light"] .idx-p a:hover,html[data-theme="light"] .idx-p a:focus-visible{background:#f3f1ec;color:#15171e}
+html[data-theme="light"] .idx-p a.cur{color:#15171e;background:#f3f1ec}
+.idx-p a.cur{background:#1a1e29}
+
+/* motion */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+.cam-scan{animation:scan 3.2s linear infinite}
+@keyframes scan{0%{transform:translateY(0)}100%{transform:translateY(300px)}}
+.led{animation:led 2.4s ease-in-out infinite}
+@keyframes led{0%,100%{opacity:.85}50%{opacity:.55}}
+.off *{animation-play-state:paused!important}
+@media (max-width:900px){.hero-grid,.d-grid,.d-row,.role,.grid2{grid-template-columns:1fr}.arch{grid-template-columns:1fr 1fr}.ab:after{display:none}.grid3{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.grid3,.arch{grid-template-columns:1fr}.nav a.back span{display:none}.lead{font-size:17px}}
+
+:root{--on-acc:#04170b;--st-g:#36e27b;--st-b:#ff6b5e;--st-q:#f2b84b;--st-t:#6fb8ff}
+html[data-theme="light"]{--on-acc:#ffffff;--st-g:#13733a;--st-b:#c2331f;--st-q:#a86a00;--st-t:#1f5fa8}
+h1,h2,h3{letter-spacing:-.01em}
+.hero h1{font-weight:700;letter-spacing:-.03em;max-width:14ch}
+h2{font-weight:650;letter-spacing:-.02em}
+.hero h1 em{text-shadow:0 0 30px rgba(54,226,123,.4)}
+html[data-theme="light"] .hero h1 em{text-shadow:none}
+.hero .stat{background:color-mix(in srgb,var(--panel) 92%,transparent)}
+.hero .meta{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--fg-3);margin-top:18px;max-width:640px}
+html[data-theme="light"] .hero:after{background:linear-gradient(90deg,rgba(246,245,241,.96) 0%,rgba(246,245,241,.86) 45%,rgba(246,245,241,0) 72%),linear-gradient(0deg,var(--bg) 0%,rgba(246,245,241,0) 30%)}
+@media (max-width:760px){.hero{min-height:0;padding-top:300px}.hero .scene{height:360px;bottom:auto}.hero:after{background:linear-gradient(180deg,rgba(7,10,18,0) 0,rgba(7,10,18,0) 200px,var(--bg) 350px)}html[data-theme="light"] .hero:after{background:linear-gradient(180deg,rgba(246,245,241,0) 0,rgba(246,245,241,0) 200px,var(--bg) 350px)}}
+
+.scene .d-only,.scene .n-only{transition:opacity .9s ease}
+.scene.dyn{will-change:transform;contain:strict}
+.scene .d-only{opacity:0}.scene .n-only{opacity:1}
+html[data-theme="light"] .scene .d-only{opacity:1}
+html[data-theme="light"] .scene .n-only{opacity:0}
+.es-m1{fill:#06150e}.es-m2{fill:#040f09}.es-rim{fill:none;stroke:#36e27b;stroke-opacity:.35;stroke-width:1.6}
+.es-bd{fill:#071510;stroke:#12301f;stroke-width:1}
+.es-win{fill:#f4d58a;opacity:.55}
+.es-bp{fill:none;stroke:#36e27b;stroke-width:1.2;stroke-dasharray:5 4;opacity:.7}
+.es-crane rect,.es-crane path{fill:#d9a526}.es-cr-l{fill:none!important;stroke:#d9a526;stroke-width:1.4}
+.es-floor{fill:#04100a}.es-road{stroke:#36e27b;stroke-width:2;stroke-dasharray:18 14;opacity:.35}
+.es-hf{fill:rgba(3,14,8,.9);stroke:#36e27b;stroke-opacity:.5}
+.es-htt{font:700 10px Sora,Inter,system-ui,sans-serif;letter-spacing:.14em;fill:#7cf0a8}
+.es-zr,.es-za,.es-zg{fill:none;stroke-width:10;stroke-linecap:round}
+.es-zr{stroke:#ff6b5e}.es-za{stroke:#f2b84b}.es-zg{stroke:#36e27b}
+.es-hub{fill:#e8f6ee}
+.es-ck{fill:#1d3a2a;stroke:#36e27b;stroke-opacity:.5}
+.es-ckt{font:600 7.5px Inter,system-ui,sans-serif;letter-spacing:.06em;fill:#9fc7b0}
+.es-flr{fill:#123a26;stroke:#36e27b;stroke-width:1}
+.es-flw{fill:#f4d58a;opacity:.7}
+.es-tr{fill:#b98a18}.es-cab{stroke:#c9d6cf;stroke-width:1.2}.es-blk{fill:#36e27b;opacity:.85}
+.es-nd{fill:#e8f6ee}
+.es-v{font:800 9px Inter,system-ui,sans-serif;letter-spacing:.08em}
+.es-vb{fill:#36e27b}.es-vp{fill:#ff6b5e;opacity:0}
+/* 12 s cycle: checks light up, floors go up, needle reaches viable, then the pessimistic case drops it */
+.es-fl{opacity:0}
+.hero.h-c1 .es-ck1,.hero.h-c2 .es-ck2,.hero.h-c3 .es-ck3{fill:#36e27b}
+.hero.h-f1 .es-f1,.hero.h-f2 .es-f2,.hero.h-f3 .es-f3,.hero.h-f4 .es-f4{opacity:1}
+.es-trol{animation:esTr 12s steps(216,end) infinite}
+@keyframes esTr{0%{transform:translateX(1150px)}8%{transform:translateX(1070px)}15%{transform:translateX(1150px)}23%{transform:translateX(1070px)}30%{transform:translateX(1150px)}38%{transform:translateX(1070px)}45%{transform:translateX(1150px)}53%{transform:translateX(1070px)}60%,100%{transform:translateX(1150px)}}
+.es-hook{animation:esHk 3s steps(54,end) infinite}
+@keyframes esHk{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.es-needle{animation:esNd 12s cubic-bezier(.3,.7,.3,1) infinite}
+@keyframes esNd{0%{transform:rotate(-80deg)}26%{transform:rotate(-80deg)}40%{transform:rotate(62deg)}44%{transform:rotate(52deg)}48%,62%{transform:rotate(56deg)}70%,84%{transform:rotate(-58deg)}94%,100%{transform:rotate(-80deg)}}
+.hero.h-vb .es-vb{opacity:1}.es-vb{opacity:0}
+.hero.h-vp .es-vp{opacity:1}
+.es-tw1{animation:esTw 4s steps(1) infinite}.es-tw2{animation:esTw 5.5s steps(1) infinite}.es-tw3{animation:esTw 7s steps(1) infinite}
+@keyframes esTw{0%,60%{opacity:.6}61%,100%{opacity:.05}}
+/* day */
+html[data-theme="light"] .scene stop[stop-color="#020b07"]{stop-color:#a9d6ef}
+html[data-theme="light"] .scene stop[stop-color="#0c2619"]{stop-color:#d7ecf3}
+html[data-theme="light"] .scene stop[stop-color="#143a27"]{stop-color:#eef4ea}
+html[data-theme="light"] .scene .es-rim{stroke:#4f7360}
+html[data-theme="light"] .scene .es-glow{opacity:.35}
+html[data-theme="light"] .scene .es-m1{fill:#8fa999}html[data-theme="light"] .scene .es-m2{fill:#a9bdaf}
+html[data-theme="light"] .scene .es-bd{fill:#c7d3cb;stroke:#a9b9ae}
+html[data-theme="light"] .scene .es-win{fill:#6f8f9e;opacity:.45}
+html[data-theme="light"] .scene .es-bp{stroke:#13733a}
+html[data-theme="light"] .scene .es-floor{fill:#cfd8d1}html[data-theme="light"] .scene .es-road{stroke:#13733a}
+html[data-theme="light"] .scene .es-hf{fill:rgba(255,255,255,.95);stroke:#13733a}
+html[data-theme="light"] .scene .es-htt{fill:#13733a}html[data-theme="light"] .scene .es-ckt{fill:#3d5a49}
+html[data-theme="light"] .scene .es-hub,html[data-theme="light"] .scene .es-nd{fill:#1b2a22}
+html[data-theme="light"] .scene .es-flr{fill:#d6efdf;stroke:#13733a}html[data-theme="light"] .scene .es-flw{fill:#8fb8c9}
+html[data-theme="light"] .scene .es-zg,html[data-theme="light"] .scene .es-blk{stroke:#1f9d55}
+html[data-theme="light"] .scene .es-vb{fill:#13733a}html[data-theme="light"] .scene .es-vp{fill:#c2331f}
+@media (max-width:760px){.scene .es-hud,.scene .es-needle,.scene .es-v{display:none}}
+
+/* ===== Estratelier components ===== */
+.pn{padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);min-width:0}
+.es-l{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+.es-disc{font-size:13px;color:var(--fg-3);margin-top:12px}
+.es-cap{font-size:13.5px;color:var(--fg-2);margin:8px 0 0}.es-cap b{color:var(--amber)}
+.es-sm{font-size:14.5px;color:var(--fg-2);margin:4px 0 12px}
+.es-ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.es-lg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--fg-2)}.es-lg span{display:inline-flex;align-items:center;gap:5px}.es-lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 13.5px var(--body);padding:8px 12px;border:0;background:transparent;color:var(--fg-2);cursor:pointer}
+.seg button.on{background:var(--amber);color:var(--on-acc)}
+.seg button:focus-visible,.es-pre button:focus-visible,.es-sim input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+/* simulator */
+.es-sim{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:14px;margin-top:22px;align-items:start}
+.es-pre{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:14px}
+.es-pre button{font:600 13px var(--body);padding:8px 6px;border-radius:9px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--fg-2);cursor:pointer}
+.es-pre button.on{background:var(--amber);border-color:var(--amber);color:var(--on-acc)}
+.es-r{display:grid;gap:4px;margin-bottom:14px}
+.es-r label{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--fg-2)}
+.es-r label b{font-family:var(--head);color:var(--fg);font-weight:700}
+.es-r input{width:100%;accent-color:var(--amber)}
+.es-as{font-size:13px;color:var(--fg-3);border-top:1px solid var(--line);padding-top:10px}
+.es-as summary{cursor:pointer;font-weight:600;color:var(--fg-2)}
+.es-as ul{margin:8px 0 0;padding-left:18px;display:grid;gap:3px}
+.es-out{display:grid;gap:14px;min-width:0}
+.es-ver{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:var(--panel);transition:border-color .3s,background .3s}
+.es-ver i{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:0 0 0 6px color-mix(in srgb,currentColor 18%,transparent)}
+.es-ver b{font-family:var(--head);font-size:24px;font-weight:700;letter-spacing:-.02em}
+.es-ver span{font-size:14px;color:var(--fg-2)}
+.es-ver.ok{color:var(--st-g);border-color:color-mix(in srgb,var(--st-g) 55%,var(--line));background:color-mix(in srgb,var(--st-g) 8%,var(--panel))}
+.es-ver.wt{color:var(--st-q);border-color:color-mix(in srgb,var(--st-q) 55%,var(--line));background:color-mix(in srgb,var(--st-q) 8%,var(--panel))}
+.es-ver.no{color:var(--st-b);border-color:color-mix(in srgb,var(--st-b) 55%,var(--line));background:color-mix(in srgb,var(--st-b) 8%,var(--panel))}
+.es-ver i{background:currentColor}.es-ver b{color:currentColor}
+.es-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.es-kpi{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.es-kpi span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);font-weight:600}
+.es-kpi b{display:block;font-family:var(--head);font-size:22px;font-weight:700;margin-top:4px;color:var(--fg);letter-spacing:-.02em}
+.es-kpi small{font-size:12px;color:var(--fg-3)}
+.es-g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+#es-cf,#es-be,#es-tor,#es-pm{width:100%;height:auto;display:block}
+.es-svg .ax{stroke:var(--line-2)}.es-svg .gr{stroke:var(--line);stroke-dasharray:3 4}
+.es-svg .tx{font:500 11px var(--body);fill:var(--fg-2)}.es-svg .tk{font:500 10px var(--body);fill:var(--fg-3)}
+.es-svg .vl{font:700 10.5px var(--body);fill:var(--fg);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.es-svg .pos{fill:var(--st-g)}.es-svg .neg{fill:var(--st-b)}.es-svg .ct{fill:color-mix(in srgb,var(--st-g) 35%,transparent);stroke:var(--st-g);stroke-dasharray:3 3}
+.es-svg .ct.n{fill:color-mix(in srgb,var(--st-b) 35%,transparent);stroke:var(--st-b)}
+.es-svg .cum{fill:none;stroke:var(--fg);stroke-width:1.8}.es-svg .cumd{fill:var(--fg)}
+.es-svg .ln{fill:none;stroke:var(--amber);stroke-width:2.4}
+.es-svg .zero{stroke:var(--fg-3);stroke-width:1.2}
+.es-svg .mk{fill:var(--fg);stroke:var(--panel);stroke-width:2}
+.es-svg .be{stroke:var(--st-q);stroke-dasharray:4 3;stroke-width:1.5}
+.es-svg .lo{fill:var(--st-b)}.es-svg .hi{fill:var(--st-g)}
+/* market */
+.es-m2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:22px;align-items:start}
+.es-m2 h3,.es-bench h3{margin:0 0 6px}
+.es-sv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 16px}
+.es-sv>div{padding:12px;border-radius:12px;background:var(--panel-2)}
+.es-sv b{font-family:var(--head);font-size:15px}.es-sv p{margin:4px 0 0;font-size:13.5px;color:var(--fg-2)}
+.es-ss{display:grid;gap:10px;margin-top:8px}
+.es-ss .r{display:grid;grid-template-columns:120px 1fr 56px;gap:10px;align-items:center;font-size:13.5px;color:var(--fg-2)}
+.es-ss input[type=range]{accent-color:var(--amber);width:100%}
+.es-ss .v{font-family:var(--head);font-weight:700;color:var(--fg);text-align:right}
+.es-ss .res{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--amber) 55%,var(--line))}
+.es-ss .res b{font-family:var(--head);font-size:30px;color:var(--amber);letter-spacing:-.02em}
+.es-ss .res span{font-size:13.5px;color:var(--fg-2)}
+.es-ss code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--fg-3)}
+.es-fs{margin-bottom:12px}
+.es-fun{list-style:none;margin:0;padding:0;display:none;gap:6px}
+.es-fun.on{display:grid}
+.es-fun li{width:var(--w);margin:0 auto;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--amber) calc(10% + var(--k,0)*1%),var(--panel-2));border:1px solid color-mix(in srgb,var(--amber) 35%,var(--line));text-align:center;animation:esFun .5s ease both}
+.es-fun li:nth-child(2){animation-delay:.08s}.es-fun li:nth-child(3){animation-delay:.16s}.es-fun li:nth-child(4){animation-delay:.24s}
+.es-fun li:last-child{background:var(--amber);color:var(--on-acc);border-color:var(--amber)}
+.es-fun li:last-child span{color:var(--on-acc)}
+.es-fun b{display:block;font-family:var(--head);font-size:14.5px}.es-fun span{font-size:13px;color:var(--fg-2)}
+@keyframes esFun{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.es-bench{margin-top:14px}
+.es-bh{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.es-bg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:center;margin-top:10px}
+.es-crit{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.es-crit li{padding:8px 12px;border-radius:10px;background:var(--panel-2);font-size:14px;color:var(--fg-2);border-left:3px solid var(--amber)}
+#es-pm .dot{transition:opacity .3s,r .3s}
+.es-map{max-width:480px;width:100%;justify-self:center}
+#es-pm .g0{fill:#9aa7ff}#es-pm .g1{fill:var(--st-q)}#es-pm .g2{fill:var(--st-t)}
+html[data-theme="light"] #es-pm .g0{fill:#4b56c8}
+#es-pm .dim{opacity:.4}
+#es-pm .tg{fill:color-mix(in srgb,var(--amber) 16%,transparent);stroke:var(--amber);stroke-width:2;stroke-dasharray:5 4}
+#es-pm .tgt{font:700 11px var(--body);fill:var(--amber)}
+/* process */
+.es-proc{margin-top:22px}
+.es-lanes{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--fg-2)}
+.es-lanes>span{display:inline-flex;align-items:center;gap:6px}
+.es-lanes i{width:10px;height:10px;border-radius:50%;background:var(--lc)}
+.ln-c{--lc:#9aa7ff}.ln-s{--lc:var(--st-q)}.ln-x{--lc:var(--amber)}.ln-a{--lc:var(--st-t)}.ln-p{--lc:#e58fd8}
+html[data-theme="light"] .ln-c{--lc:#4b56c8}html[data-theme="light"] .ln-p{--lc:#a3368f}
+.es-flow{list-style:none;margin:14px 0 0;padding:0;display:none;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;position:relative}
+.es-flow.on{display:grid}
+.es-flow li{position:relative;padding:12px 10px;border-radius:12px;background:var(--panel-2);border-top:3px solid var(--lc);font-size:13.5px;color:var(--fg-2);animation:esStep .45s ease both;animation-delay:calc(var(--i)*70ms)}
+.es-flow li i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--lc);color:#06140c;font:700 11.5px var(--body);font-style:normal;margin-bottom:6px}
+.es-flow li:not(:last-child):after{content:"";position:absolute;right:-7px;top:22px;width:6px;height:6px;border-top:2px solid var(--fg-3);border-right:2px solid var(--fg-3);transform:rotate(45deg)}
+@keyframes esStep{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.es-res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.es-res>div{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.es-res b{display:block;font-family:var(--head);font-size:15.5px;margin-bottom:4px}
+.es-res span{font-size:14px;color:var(--fg-2)}
+/* finance, verdict */
+.es-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.es-chips .tag{font-size:14.5px;padding:8px 14px}
+.es-steps{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.es-steps li{padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.es-steps b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--amber);color:var(--on-acc);font-family:var(--head);margin-bottom:10px}
+.es-steps h3{margin:0 0 4px;font-size:16.5px}.es-steps p{margin:0;font-size:14px;color:var(--fg-2)}
+.es-vd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 6px}
+.es-vc{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--panel);display:grid;gap:6px}
+.es-vc b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);font-weight:600}
+.es-vc span{font-family:var(--head);font-size:26px;font-weight:700;letter-spacing:-.02em}
+.es-vc.ok{border-color:color-mix(in srgb,var(--st-g) 50%,var(--line))}.es-vc.ok span{color:var(--st-g)}
+.es-vc.no{border-color:color-mix(in srgb,var(--st-b) 50%,var(--line))}.es-vc.no span{color:var(--st-b)}
+.es-rec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.es-n{font-family:var(--head);font-weight:700;font-size:13px;color:var(--amber);letter-spacing:.08em}
+.es-rec h3{margin-top:6px}
+.es-learn{display:grid;gap:12px;margin-top:10px}
+@media (max-width:1100px){.es-flow{grid-template-columns:repeat(4,minmax(0,1fr))}.es-flow li:nth-child(4):after{display:none}}
+@media (max-width:1000px){.es-sim,.es-m2,.es-bg{grid-template-columns:1fr}.es-res,.es-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.es-rec{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.es-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.es-g2{grid-template-columns:1fr}.es-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.es-flow li:after{display:none}.es-vd{grid-template-columns:1fr}}
+@media (max-width:560px){.es-res,.es-steps,.es-rec,.es-sv{grid-template-columns:1fr}.es-ss .r{grid-template-columns:96px 1fr 48px}.es-ver b{font-size:20px}}
+
+/* scroll performance */
+.rv{opacity:0;transform:none;transition:opacity .3s ease}
+.rv.in{opacity:1}
+.scene{contain:strict}
+</style>
+</head>
+<body>
+<a class="back-home" href="../" aria-label="Back to portfolio home"><span aria-hidden="true">←</span> <span data-en="Portfolio" data-es="Portafolio">Portfolio</span></a>
+<div class="tr"><div class="idx" id="idx"><button class="idx-b" id="idx-b" type="button" aria-expanded="false" aria-controls="idx-p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg><span data-en="Index" data-es="Índice">Index</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><nav class="idx-p" id="idx-p" aria-label="Index"><div class="il" data-en="Index" data-es="Índice">Index</div></nav></div><button class="thm" id="thm" type="button" aria-label="Switch to light mode"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button><button class="lng" id="lng" type="button" aria-label="Cambiar a español"><span data-l="en">EN</span><span data-l="es">ES</span></button></div>
+
+<!-- HERO -->
+<header class="hero">
+<svg class="scene" viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+<defs>
+ <linearGradient id="esSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020b07"/><stop offset=".65" stop-color="#0c2619"/><stop offset="1" stop-color="#143a27"/></linearGradient>
+ <radialGradient id="esGlow" cx="900" cy="300" r="440" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#36e27b" stop-opacity=".14"/><stop offset="1" stop-color="#36e27b" stop-opacity="0"/></radialGradient>
+ <radialGradient id="esSun" cx="930" cy="96" r="60" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#ffe27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="560" fill="url(#esSky)"/>
+<g class="n-only"><circle cx="1109" cy="91" r="0.8" fill="#dff5e8" opacity="0.67"/><circle cx="493" cy="128" r="0.8" fill="#dff5e8" opacity="0.34"/><circle cx="956" cy="131" r="0.8" fill="#dff5e8" opacity="0.67"/><circle cx="796" cy="73" r="0.6" fill="#dff5e8" opacity="0.37"/><circle cx="584" cy="152" r="1" fill="#dff5e8" opacity="0.34"/><circle cx="715" cy="99" r="0.8" fill="#dff5e8" opacity="0.67"/><circle cx="997" cy="176" r="1.2" fill="#dff5e8" opacity="0.57"/><circle cx="1156" cy="198" r="1.2" fill="#dff5e8" opacity="0.66"/><circle cx="1078" cy="193" r="1.2" fill="#dff5e8" opacity="0.31"/><circle cx="571" cy="170" r="1.2" fill="#dff5e8" opacity="0.28"/><circle cx="1125" cy="47" r="0.6" fill="#dff5e8" opacity="0.21"/><circle cx="921" cy="166" r="0.8" fill="#dff5e8" opacity="0.30"/><circle cx="819" cy="116" r="0.8" fill="#dff5e8" opacity="0.56"/><circle cx="942" cy="88" r="1" fill="#dff5e8" opacity="0.40"/><circle cx="913" cy="91" r="0.8" fill="#dff5e8" opacity="0.65"/><circle cx="659" cy="188" r="0.8" fill="#dff5e8" opacity="0.22"/><circle cx="805" cy="161" r="1.2" fill="#dff5e8" opacity="0.55"/><circle cx="951" cy="26" r="1.2" fill="#dff5e8" opacity="0.60"/><circle cx="755" cy="56" r="1.2" fill="#dff5e8" opacity="0.27"/><circle cx="911" cy="43" r="0.8" fill="#dff5e8" opacity="0.60"/><circle cx="987" cy="19" r="0.6" fill="#dff5e8" opacity="0.30"/><circle cx="785" cy="27" r="0.6" fill="#dff5e8" opacity="0.53"/><circle cx="1147" cy="188" r="0.6" fill="#dff5e8" opacity="0.50"/><circle cx="943" cy="100" r="1" fill="#dff5e8" opacity="0.36"/><circle cx="702" cy="31" r="0.8" fill="#dff5e8" opacity="0.21"/><circle cx="913" cy="153" r="1.2" fill="#dff5e8" opacity="0.21"/><circle cx="556" cy="194" r="1.2" fill="#dff5e8" opacity="0.26"/><circle cx="1015" cy="196" r="0.8" fill="#dff5e8" opacity="0.45"/><circle cx="875" cy="26" r="0.6" fill="#dff5e8" opacity="0.25"/><circle cx="605" cy="133" r="0.8" fill="#dff5e8" opacity="0.51"/><circle cx="1171" cy="61" r="0.6" fill="#dff5e8" opacity="0.56"/><circle cx="867" cy="48" r="0.8" fill="#dff5e8" opacity="0.22"/><circle cx="564" cy="59" r="0.6" fill="#dff5e8" opacity="0.47"/><circle cx="593" cy="116" r="1" fill="#dff5e8" opacity="0.24"/><circle cx="741" cy="80" r="0.6" fill="#dff5e8" opacity="0.63"/><circle cx="828" cy="84" r="1.2" fill="#dff5e8" opacity="0.26"/><circle cx="926" cy="102" r="0.8" fill="#dff5e8" opacity="0.35"/><circle cx="471" cy="31" r="0.6" fill="#dff5e8" opacity="0.42"/><circle cx="1137" cy="166" r="1.2" fill="#dff5e8" opacity="0.37"/><circle cx="737" cy="19" r="1" fill="#dff5e8" opacity="0.20"/><circle cx="930" cy="96" r="20" fill="#e9f5ee" opacity=".85"/><circle cx="938" cy="90" r="18" fill="#03100a" opacity=".95"/></g>
+<g class="d-only"><circle cx="930" cy="96" r="60" fill="url(#esSun)"/><circle cx="930" cy="96" r="20" fill="#fff3b0"/></g>
+<rect width="1200" height="560" fill="url(#esGlow)" class="es-glow"/>
+<path class="es-m1" d="M430 420 C560 400 700 330 790 250 C820 222 840 196 858 186 C872 180 882 186 892 204 C908 236 920 262 936 262 C952 262 962 230 976 206 C986 190 996 188 1006 200 C1040 244 1110 300 1200 318 V470 H430 Z"/><path class="es-rim" d="M430 420 C560 400 700 330 790 250 C820 222 840 196 858 186 C872 180 882 186 892 204 C908 236 920 262 936 262 C952 262 962 230 976 206 C986 190 996 188 1006 200 C1040 244 1110 300 1200 318"/>
+<path class="es-m2" d="M430 430 C560 392 640 350 760 330 C900 310 1040 352 1200 360 V470 H430 Z"/>
+<rect class="es-bd" x="470" y="360" width="58" height="110"/><rect class="es-bd" x="534" y="295" width="50" height="175"/><rect class="es-bd" x="590" y="320" width="58" height="150"/><rect class="es-bd" x="652" y="320" width="42" height="150"/><rect class="es-bd" x="696" y="295" width="34" height="175"/><rect class="es-bd" x="732" y="340" width="58" height="130"/><rect class="es-bd" x="794" y="270" width="34" height="200"/><rect class="es-bd" x="832" y="400" width="34" height="70"/><rect class="es-bd" x="868" y="320" width="58" height="150"/><rect class="es-bd" x="928" y="380" width="34" height="90"/><rect class="es-bd" x="968" y="295" width="34" height="175"/><rect class="es-bd" x="1008" y="400" width="34" height="70"/><rect class="es-bd" x="1048" y="400" width="42" height="70"/><rect class="es-bd" x="1092" y="400" width="34" height="70"/><rect class="es-bd" x="1130" y="400" width="42" height="70"/><rect class="es-bd" x="1176" y="380" width="50" height="90"/><g class="es-wins"><rect class="es-win" x="477" y="372" width="5" height="7"/><rect class="es-win" x="488" y="372" width="5" height="7"/><rect class="es-win" x="488" y="420" width="5" height="7"/><rect class="es-win" x="499" y="420" width="5" height="7"/><rect class="es-win" x="477" y="436" width="5" height="7"/><rect class="es-win" x="510" y="436" width="5" height="7"/><rect class="es-win" x="510" y="452" width="5" height="7"/><rect class="es-win" x="563" y="323" width="5" height="7"/><rect class="es-win" x="563" y="339" width="5" height="7"/><rect class="es-win" x="563" y="355" width="5" height="7"/><rect class="es-win" x="552" y="387" width="5" height="7"/><rect class="es-win" x="552" y="403" width="5" height="7"/><rect class="es-win" x="552" y="419" width="5" height="7"/><rect class="es-win" x="563" y="419" width="5" height="7"/><rect class="es-win" x="563" y="435" width="5" height="7"/><rect class="es-win" x="541" y="451" width="5" height="7"/><rect class="es-win" x="619" y="332" width="5" height="7"/><rect class="es-win" x="608" y="364" width="5" height="7"/><rect class="es-win" x="619" y="364" width="5" height="7"/><rect class="es-win" x="597" y="380" width="5" height="7"/><rect class="es-win" x="597" y="412" width="5" height="7"/><rect class="es-win" x="608" y="412" width="5" height="7"/><rect class="es-win" x="597" y="428" width="5" height="7"/><rect class="es-win" x="608" y="444" width="5" height="7"/><rect class="es-win" x="659" y="348" width="5" height="7"/><rect class="es-win" x="681" y="348" width="5" height="7"/><rect class="es-win" x="670" y="364" width="5" height="7"/><rect class="es-win" x="681" y="364" width="5" height="7"/><rect class="es-win" x="681" y="396" width="5" height="7"/><rect class="es-win" x="681" y="412" width="5" height="7"/><rect class="es-win" x="670" y="444" width="5" height="7"/><rect class="es-win" x="703" y="307" width="5" height="7"/><rect class="es-win" x="714" y="339" width="5" height="7"/><rect class="es-win" x="703" y="371" width="5" height="7"/><rect class="es-win" x="714" y="371" width="5" height="7"/><rect class="es-win" x="714" y="387" width="5" height="7"/><rect class="es-win" x="714" y="419" width="5" height="7"/><rect class="es-win" x="761" y="352" width="5" height="7"/><rect class="es-win" x="739" y="368" width="5" height="7"/><rect class="es-win" x="772" y="368" width="5" height="7"/><rect class="es-win" x="761" y="400" width="5" height="7"/><rect class="es-win" x="739" y="416" width="5" height="7"/><rect class="es-win" x="772" y="416" width="5" height="7"/><rect class="es-win" x="739" y="432" width="5" height="7"/><rect class="es-win" x="761" y="432" width="5" height="7"/><rect class="es-win" x="739" y="448" width="5" height="7"/><rect class="es-win" x="750" y="448" width="5" height="7"/><rect class="es-win" x="812" y="346" width="5" height="7"/><rect class="es-win" x="801" y="362" width="5" height="7"/><rect class="es-win" x="801" y="378" width="5" height="7"/><rect class="es-win" x="801" y="394" width="5" height="7"/><rect class="es-win" x="801" y="410" width="5" height="7"/><rect class="es-win" x="812" y="442" width="5" height="7"/><rect class="es-win" x="839" y="428" width="5" height="7"/><rect class="es-win" x="908" y="348" width="5" height="7"/><rect class="es-win" x="875" y="380" width="5" height="7"/><rect class="es-win" x="908" y="380" width="5" height="7"/><rect class="es-win" x="886" y="396" width="5" height="7"/><rect class="es-win" x="897" y="396" width="5" height="7"/><rect class="es-win" x="935" y="392" width="5" height="7"/><rect class="es-win" x="935" y="424" width="5" height="7"/><rect class="es-win" x="975" y="307" width="5" height="7"/><rect class="es-win" x="986" y="355" width="5" height="7"/><rect class="es-win" x="975" y="403" width="5" height="7"/><rect class="es-win" x="975" y="419" width="5" height="7"/><rect class="es-win" x="975" y="451" width="5" height="7"/><rect class="es-win" x="1015" y="428" width="5" height="7"/><rect class="es-win" x="1026" y="444" width="5" height="7"/><rect class="es-win" x="1066" y="412" width="5" height="7"/><rect class="es-win" x="1066" y="444" width="5" height="7"/><rect class="es-win" x="1077" y="444" width="5" height="7"/><rect class="es-win" x="1110" y="412" width="5" height="7"/><rect class="es-win" x="1110" y="444" width="5" height="7"/><rect class="es-win" x="1159" y="412" width="5" height="7"/><rect class="es-win" x="1137" y="428" width="5" height="7"/><rect class="es-win" x="1159" y="428" width="5" height="7"/><rect class="es-win" x="1148" y="444" width="5" height="7"/><rect class="es-win" x="1159" y="444" width="5" height="7"/><rect class="es-win" x="1194" y="392" width="5" height="7"/><rect class="es-win" x="1194" y="408" width="5" height="7"/><rect class="es-win" x="1183" y="424" width="5" height="7"/><rect class="es-win" x="1194" y="424" width="5" height="7"/><rect class="es-win" x="1205" y="424" width="5" height="7"/></g>
+<rect class="es-bp" x="1012" y="426" width="116" height="44"/><rect class="es-bp" x="1012" y="382" width="116" height="44"/><rect class="es-bp" x="1012" y="338" width="116" height="44"/><rect class="es-bp" x="1012" y="294" width="116" height="44"/><path class="es-bp" d="M1012 470 V294"/><path class="es-bp" d="M1041 470 V294"/><path class="es-bp" d="M1070 470 V294"/><path class="es-bp" d="M1099 470 V294"/><path class="es-bp" d="M1128 470 V294"/>
+<g class="es-crane"><rect x="1158" y="284" width="8" height="186"/><rect x="980" y="284" width="218" height="5"/><rect x="1176" y="289" width="20" height="10"/><path class="es-cr-l" d="M1158 284 L1162 278 L1166 284 M1162 278 L990 284 M1162 278 L1196 284"/></g>
+<rect class="es-floor" y="470" width="1200" height="90"/>
+<path class="es-road" d="M430 506 H1200"/>
+<g class="es-hud"><rect x="1018" y="84" width="160" height="188" rx="12" class="es-hf"/>
+ <text x="1098" y="106" text-anchor="middle" class="es-htt" data-en="VIABILITY CHECK" data-es="VIABILIDAD">VIABILITY CHECK</text>
+ <path class="es-zr" d="M1048.0 194.0 A50 50 0 0 1 1071.5 151.6"/><path class="es-za" d="M1074.5 149.9 A50 50 0 0 1 1113.5 146.4"/><path class="es-zg" d="M1116.7 147.6 A50 50 0 0 1 1148.0 194.0"/>
+ <circle cx="1098" cy="194" r="6" class="es-hub"/>
+ <g transform="translate(1046 256)"><circle class="es-ck es-ck1" r="5" cx="0" cy="-3"/><text x="0" y="12" text-anchor="middle" class="es-ckt" data-en="MARKET" data-es="MERCADO">MARKET</text></g><g transform="translate(1098 256)"><circle class="es-ck es-ck2" r="5" cx="0" cy="-3"/><text x="0" y="12" text-anchor="middle" class="es-ckt" data-en="TECHNICAL" data-es="TÉCNICO">TECHNICAL</text></g><g transform="translate(1150 256)"><circle class="es-ck es-ck3" r="5" cx="0" cy="-3"/><text x="0" y="12" text-anchor="middle" class="es-ckt" data-en="FINANCIAL" data-es="FINANCIERO">FINANCIAL</text></g>
+</g>
+</svg>
+<svg class="scene dyn" viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+<g class="es-twg"><rect class="es-win es-tw2" x="488" y="452" width="5" height="7"/><rect class="es-win es-tw1" x="563" y="307" width="5" height="7"/><rect class="es-win es-tw1" x="541" y="387" width="5" height="7"/><rect class="es-win es-tw1" x="563" y="403" width="5" height="7"/><rect class="es-win es-tw3" x="574" y="419" width="5" height="7"/><rect class="es-win es-tw1" x="619" y="412" width="5" height="7"/><rect class="es-win es-tw3" x="714" y="451" width="5" height="7"/><rect class="es-win es-tw2" x="761" y="384" width="5" height="7"/><rect class="es-win es-tw2" x="812" y="410" width="5" height="7"/><rect class="es-win es-tw2" x="897" y="364" width="5" height="7"/><rect class="es-win es-tw3" x="886" y="428" width="5" height="7"/><rect class="es-win es-tw2" x="935" y="408" width="5" height="7"/><rect class="es-win es-tw2" x="1148" y="412" width="5" height="7"/></g>
+<g class="es-fl es-f1"><rect class="es-flr" x="1012" y="426" width="116" height="44"/><rect class="es-flw" x="1020" y="438" width="14" height="18" rx="1"/><rect class="es-flw" x="1042" y="438" width="14" height="18" rx="1"/><rect class="es-flw" x="1064" y="438" width="14" height="18" rx="1"/><rect class="es-flw" x="1086" y="438" width="14" height="18" rx="1"/><rect class="es-flw" x="1108" y="438" width="14" height="18" rx="1"/></g><g class="es-fl es-f2"><rect class="es-flr" x="1012" y="382" width="116" height="44"/><rect class="es-flw" x="1020" y="394" width="14" height="18" rx="1"/><rect class="es-flw" x="1042" y="394" width="14" height="18" rx="1"/><rect class="es-flw" x="1064" y="394" width="14" height="18" rx="1"/><rect class="es-flw" x="1086" y="394" width="14" height="18" rx="1"/><rect class="es-flw" x="1108" y="394" width="14" height="18" rx="1"/></g><g class="es-fl es-f3"><rect class="es-flr" x="1012" y="338" width="116" height="44"/><rect class="es-flw" x="1020" y="350" width="14" height="18" rx="1"/><rect class="es-flw" x="1042" y="350" width="14" height="18" rx="1"/><rect class="es-flw" x="1064" y="350" width="14" height="18" rx="1"/><rect class="es-flw" x="1086" y="350" width="14" height="18" rx="1"/><rect class="es-flw" x="1108" y="350" width="14" height="18" rx="1"/></g><g class="es-fl es-f4"><rect class="es-flr" x="1012" y="294" width="116" height="44"/><rect class="es-flw" x="1020" y="306" width="14" height="18" rx="1"/><rect class="es-flw" x="1042" y="306" width="14" height="18" rx="1"/><rect class="es-flw" x="1064" y="306" width="14" height="18" rx="1"/><rect class="es-flw" x="1086" y="306" width="14" height="18" rx="1"/><rect class="es-flw" x="1108" y="306" width="14" height="18" rx="1"/></g>
+<g class="es-trol"><rect x="-10" y="289" width="20" height="6" class="es-tr"/><g class="es-hook"><path class="es-cab" d="M0 295 V300"/><rect x="-12" y="299" width="24" height="7" rx="2" class="es-blk"/></g></g>
+<g transform="translate(1098 194)"><g class="es-needle"><path d="M-3 0 L0 -46 L3 0 Z" class="es-nd"/></g></g>
+<text x="1098" y="224" text-anchor="middle" class="es-v es-vb" data-en="BASE · VIABLE" data-es="BASE · VIABLE">BASE · VIABLE</text>
+<text x="1098" y="224" text-anchor="middle" class="es-v es-vp" data-en="PESSIMISTIC · NOT VIABLE" data-es="PESIMISTA · NO VIABLE">PESSIMISTIC · NOT VIABLE</text>
+</svg>
+  <div class="wrap">
+    <div class="k" data-en="Feasibility study · Estratelier · Oct – Dec 2026" data-es="Estudio de viabilidad · Estratelier · oct – dic 2026">Feasibility study · Estratelier · Oct – Dec 2026</div>
+    <h1 data-en="Should it &lt;em&gt;open?&lt;/em&gt;" data-es="¿Conviene &lt;em&gt;abrirla?&lt;/em&gt;">Should it <em>open?</em></h1>
+    <p class="lead" data-en="Estratelier is a consulting and training firm planned for Monterrey: hands-on Lean and Six Sigma projects inside manufacturing SMEs, and certified courses for companies and professionals. It does not exist yet. Our team studied the market, the operation and the money behind it to answer one question: is it viable? My part was the market study." data-es="Estratelier es una firma de consultoría y capacitación planeada para Monterrey: proyectos prácticos de Lean y Six Sigma dentro de PyMEs manufactureras, y cursos certificados para empresas y profesionistas. Todavía no existe. Nuestro equipo estudió el mercado, la operación y el dinero detrás para responder una pregunta: ¿es viable? Mi parte fue el estudio de mercado.">Estratelier is a consulting and training firm planned for Monterrey: hands-on Lean and Six Sigma projects inside manufacturing SMEs, and certified courses for companies and professionals. It does not exist yet. Our team studied the market, the operation and the money behind it to answer one question: is it viable? My part was the market study.</p>
+    <div class="meta"><span>José Rodrigo Ramos García</span><span data-en="Industrial &amp;amp; Systems Engineering" data-es="Ingeniería Industrial y de Sistemas">Industrial &amp; Systems Engineering</span><span data-en="Team of 5" data-es="Equipo de 5">Team of 5</span><span data-en="Market · Technical · Financial" data-es="Mercado · Técnico · Financiero">Market · Technical · Financial</span></div>
+    <div class="stats">
+      <div class="stat lit"><b>3</b><span data-en="studies: market, technical and financial" data-es="estudios: mercado, técnico y financiero">studies: market, technical and financial</span></div>
+      <div class="stat"><b>2</b><span data-en="customer segments: companies and people" data-es="segmentos: empresas y personas">customer segments: companies and people</span></div>
+      <div class="stat"><b>6</b><span data-en="competitors benchmarked" data-es="competidores comparados">competitors benchmarked</span></div>
+      <div class="stat"><b>3</b><span data-en="scenarios tested" data-es="escenarios evaluados">scenarios tested</span></div>
+    </div>
+  </div>
+</header>
+<main>
+<!-- IDEA -->
+<section id="idea"><div class="wrap">
+  <div class="k" data-en="01 · The idea" data-es="01 · La idea">01 · The idea</div>
+  <h2 data-en="A consulting firm that &lt;em&gt;doesn&#x27;t exist&lt;/em&gt; yet." data-es="Una consultora que &lt;em&gt;todavía no existe.&lt;/em&gt;">A consulting firm that <em>doesn't exist</em> yet.</h2>
+  <p class="lead" data-en="Many manufacturing SMEs still work without standard processes or indicators, and consulting often feels expensive or far from the shop floor. Estratelier wants to fill that gap with two service lines that feed each other. Before anyone signs a lease or hires a team, the founders need to know if the idea holds up." data-es="Muchas PyMEs manufactureras todavía trabajan sin procesos estándar ni indicadores, y la consultoría suele sentirse cara o lejana al piso de planta. Estratelier quiere cubrir ese hueco con dos líneas de servicio que se alimentan entre sí. Antes de rentar un espacio o contratar un equipo, los fundadores necesitan saber si la idea se sostiene.">Many manufacturing SMEs still work without standard processes or indicators, and consulting often feels expensive or far from the shop floor. Estratelier wants to fill that gap with two service lines that feed each other. Before anyone signs a lease or hires a team, the founders need to know if the idea holds up.</p>
+  <div class="grid3">
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 21V10l6 4V10l6 4V6h4l2 15z"/></svg></div><h3 data-en="Consulting in the plant" data-es="Consultoría en planta">Consulting in the plant</h3><p data-en="Lean, Six Sigma, quality and KPI dashboards, worked directly on the shop floor with the client&#x27;s team." data-es="Lean, Six Sigma, calidad y tableros de KPIs, trabajados directamente en el piso de planta con el equipo del cliente.">Lean, Six Sigma, quality and KPI dashboards, worked directly on the shop floor with the client's team.</p></div>
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 2 12 2 12 0v-5"/></svg></div><h3 data-en="Courses with official validity" data-es="Cursos con validez oficial">Courses with official validity</h3><p data-en="For companies and for professionals: in person, live online or at your own pace, with official certificates." data-es="Para empresas y para profesionistas: presencial, en línea en vivo o a tu ritmo, con constancias oficiales.">For companies and for professionals: in person, live online or at your own pace, with official certificates.</p></div>
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></div><h3 data-en="The question" data-es="La pregunta">The question</h3><p data-en="Using primary and secondary sources, decide whether opening the firm in Monterrey would be successful and profitable over a five-year horizon." data-es="Con fuentes primarias y secundarias, decidir si abrir la firma en Monterrey sería exitoso y rentable en un horizonte de cinco años.">Using primary and secondary sources, decide whether opening the firm in Monterrey would be successful and profitable over a five-year horizon.</p></div>
+  </div>
+</div></section>
+<!-- SIMULATOR -->
+<section id="simulator"><div class="wrap">
+  <div class="k" data-en="02 · Interactive · Viability simulator" data-es="02 · Interactivo · Simulador de viabilidad">02 · Interactive · Viability simulator</div>
+  <h2 data-en="Move the assumptions. &lt;em&gt;Watch the verdict.&lt;/em&gt;" data-es="Mueve los supuestos. &lt;em&gt;Mira el veredicto.&lt;/em&gt;">Move the assumptions. <em>Watch the verdict.</em></h2>
+  <p class="lead" data-en="A simplified model of a generic consulting and training startup, with invented numbers. It follows the same logic as a feasibility study: invest, sell, pay fixed and variable costs, discount the cash flows at a minimum rate of return and decide. Try the pessimistic case and see how little it takes to change the answer." data-es="Un modelo simplificado de una consultora y escuela de capacitación genérica, con números inventados. Sigue la misma lógica de un estudio de viabilidad: invertir, vender, pagar costos fijos y variables, descontar los flujos a una tasa mínima de rendimiento y decidir. Prueba el caso pesimista y mira lo poco que se necesita para cambiar la respuesta.">A simplified model of a generic consulting and training startup, with invented numbers. It follows the same logic as a feasibility study: invest, sell, pay fixed and variable costs, discount the cash flows at a minimum rate of return and decide. Try the pessimistic case and see how little it takes to change the answer.</p>
+  <div class="es-sim rv" id="es">
+    <div class="es-in pn">
+      <div class="es-pre" role="group" aria-label="Scenario"><button type="button" data-s="p" data-en="Pessimistic" data-es="Pesimista">Pessimistic</button><button type="button" data-s="b" class="on" data-en="Base" data-es="Base">Base</button><button type="button" data-s="o" data-en="Optimistic" data-es="Optimista">Optimistic</button></div>
+      <div id="es-sl"></div>
+      <details class="es-as"><summary data-en="Fixed assumptions (invented)" data-es="Supuestos fijos (inventados)">Fixed assumptions (invented)</summary><ul id="es-asl"></ul></details>
+    </div>
+    <div class="es-out">
+      <div class="es-ver" id="es-ver"></div>
+      <div class="es-kpis" id="es-kpis"></div>
+      <div class="es-g2">
+        <div class="pn"><div class="es-ph"><span class="es-l" data-en="Cash flow by year" data-es="Flujo de efectivo por año">Cash flow by year</span><span class="es-lg" id="es-flg"></span></div><svg id="es-cf" viewBox="0 0 420 230" role="img" aria-label="Cash flow"></svg></div>
+        <div class="pn"><div class="es-ph"><span class="es-l" data-en="NPV vs projects per month" data-es="VPN vs proyectos al mes">NPV vs projects per month</span></div><svg id="es-be" viewBox="0 0 420 230" role="img" aria-label="Break-even"></svg><p class="es-cap" id="es-bec"></p></div>
+      </div>
+      <div class="pn"><div class="es-ph"><span class="es-l" data-en="Sensitivity · NPV change when each input moves ±10%" data-es="Sensibilidad · cambio del VPN si cada variable se mueve ±10%">Sensitivity · NPV change when each input moves ±10%</span></div><svg id="es-tor" viewBox="0 0 720 190" role="img" aria-label="Sensitivity"></svg><p class="es-cap" id="es-torc"></p></div>
+    </div>
+  </div>
+  <p class="es-disc" data-en="Invented numbers for a generic consulting startup. They are not Estratelier&#x27;s figures and do not reproduce the team&#x27;s financial model." data-es="Números inventados para una consultora genérica. No son las cifras de Estratelier ni reproducen el modelo financiero del equipo.">Invented numbers for a generic consulting startup. They are not Estratelier's figures and do not reproduce the team's financial model.</p>
+</div></section>
+<!-- MARKET -->
+<section id="market"><div class="wrap">
+  <div class="k" data-en="03 · Market study · My part" data-es="03 · Estudio de mercado · Mi parte">03 · Market study · My part</div>
+  <h2 data-en="Who would actually &lt;em&gt;buy&lt;/em&gt; this?" data-es="¿Quién &lt;em&gt;compraría&lt;/em&gt; esto en realidad?">Who would actually <em>buy</em> this?</h2>
+  <p class="lead" data-en="A good idea is not a market. I worked on the market study: estimating demand with primary and secondary sources, comparing the competition and defining how Estratelier would reach its clients. The real figures stay with the company; this is how the study was built." data-es="Una buena idea no es un mercado. Trabajé en el estudio de mercado: estimar la demanda con fuentes primarias y secundarias, comparar a la competencia y definir cómo llegaría Estratelier a sus clientes. Las cifras reales se quedan con la empresa; así se construyó el estudio.">A good idea is not a market. I worked on the market study: estimating demand with primary and secondary sources, comparing the competition and defining how Estratelier would reach its clients. The real figures stay with the company; this is how the study was built.</p>
+  <div class="es-m2">
+    <div class="pn rv">
+      <h3 data-en="Primary sources · two surveys" data-es="Fuentes primarias · dos encuestas">Primary sources · two surveys</h3>
+      <div class="es-sv">
+        <div><b data-en="Companies (B2B)" data-es="Empresas (B2B)">Companies (B2B)</b><p data-en="Owners, managers and HR leads: operational pain points, how often they hire outside help, how they choose a provider and their training budget." data-es="Dueños, gerentes y responsables de RH: áreas de oportunidad, qué tan seguido contratan ayuda externa, cómo eligen proveedor y su presupuesto de capacitación.">Owners, managers and HR leads: operational pain points, how often they hire outside help, how they choose a provider and their training budget.</p></div>
+        <div><b data-en="Professionals (B2C)" data-es="Profesionistas (B2C)">Professionals (B2C)</b><p data-en="Working professionals, recent graduates and students: topics of interest, preferred format, available time and what they would pay." data-es="Profesionistas, recién egresados y estudiantes: temas de interés, modalidad preferida, tiempo disponible y cuánto pagarían.">Working professionals, recent graduates and students: topics of interest, preferred format, available time and what they would pay.</p></div>
+      </div>
+      <span class="es-l" data-en="Sample size calculator" data-es="Calculadora de tamaño de muestra">Sample size calculator</span>
+      <div class="es-ss" id="es-ss"></div>
+    </div>
+    <div class="pn rv">
+      <h3 data-en="Secondary sources · from a city to a target market" data-es="Fuentes secundarias · de una ciudad a un mercado meta">Secondary sources · from a city to a target market</h3>
+      <p class="es-sm" data-en="Official statistics filtered step by step, so the market is counted, not guessed." data-es="Estadísticas oficiales filtradas paso a paso, para que el mercado se cuente y no se adivine.">Official statistics filtered step by step, so the market is counted, not guessed.</p>
+      <div class="seg es-fs" role="group" aria-label="Segment"><button type="button" class="on" data-f="b2b">B2B</button><button type="button" data-f="b2c">B2C</button></div>
+      <ol class="es-fun on es-f-b2b"><li style="--w:100%"><b data-en="Geography" data-es="Geografía">Geography</b><span data-en="Businesses in the city" data-es="Negocios en la ciudad">Businesses in the city</span></li><li style="--w:72%"><b data-en="Industry" data-es="Giro">Industry</b><span data-en="Manufacturing only" data-es="Solo manufactura">Manufacturing only</span></li><li style="--w:44%"><b data-en="Size" data-es="Tamaño">Size</b><span data-en="Small and medium (11–250 employees)" data-es="Pequeñas y medianas (11–250 empleados)">Small and medium (11–250 employees)</span></li></ol><ol class="es-fun es-f-b2c"><li style="--w:100%"><b data-en="Geography" data-es="Geografía">Geography</b><span data-en="People in the metro area" data-es="Personas en la zona metropolitana">People in the metro area</span></li><li style="--w:81%"><b data-en="Age" data-es="Edad">Age</b><span data-en="Working age, 20–55" data-es="Edad laboral, 20–55">Working age, 20–55</span></li><li style="--w:63%"><b data-en="Income" data-es="Nivel socioeconómico">Income</b><span data-en="Middle and upper segments" data-es="Segmentos medio y alto">Middle and upper segments</span></li><li style="--w:44%"><b data-en="Interest" data-es="Interés">Interest</b><span data-en="Want to train professionally" data-es="Quieren capacitarse">Want to train professionally</span></li></ol>
+    </div>
+  </div>
+  <div class="pn rv es-bench">
+    <div class="es-bh">
+      <div><h3 data-en="Competition · 6 players, 3 groups" data-es="Competencia · 6 actores, 3 grupos">Competition · 6 players, 3 groups</h3><p class="es-sm" data-en="Global and local market leaders, direct competitors and new or innovative entrants, compared on the same seven criteria. Click a group to see what stood out." data-es="Líderes globales y locales, competidores directos y nuevos entrantes o innovadores, comparados con los mismos siete criterios. Da clic en un grupo para ver qué destacó.">Global and local market leaders, direct competitors and new or innovative entrants, compared on the same seven criteria. Click a group to see what stood out.</p></div>
+      <div class="seg es-gs" role="group" aria-label="Group"><button type="button" class="on" data-g="0" data-en="Leaders" data-es="Líderes">Leaders</button><button type="button" data-g="1" data-en="Direct" data-es="Directos">Direct</button><button type="button" data-g="2" data-en="New entrants" data-es="Nuevos">New entrants</button></div>
+    </div>
+    <div class="es-bg">
+      <ul class="es-crit"><li><span data-en="Services &amp;amp; formats" data-es="Servicios y modalidades">Services &amp; formats</span></li><li><span data-en="In person · live online · self-paced" data-es="Presencial · en vivo · a tu ritmo">In person · live online · self-paced</span></li><li><span data-en="Pricing scheme" data-es="Esquema de cobro">Pricing scheme</span></li><li><span data-en="Public prices" data-es="Precios públicos">Public prices</span></li><li><span data-en="Value proposition" data-es="Propuesta de valor">Value proposition</span></li><li><span data-en="Learning platform" data-es="Plataforma de aprendizaje">Learning platform</span></li><li><span data-en="Accreditations &amp;amp; alliances" data-es="Acreditaciones y alianzas">Accreditations &amp; alliances</span></li></ul>
+      <div class="es-map"><svg id="es-pm" viewBox="0 0 380 260" role="img" aria-label="Positioning map"></svg></div>
+    </div>
+    <p class="es-cap" id="es-gc"></p>
+  </div>
+  <div class="grid3" style="margin-top:14px">
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 2 5 5"/></svg></div><h3 data-en="Two ways in" data-es="Dos entradas">Two ways in</h3><p data-en="Companies are reached directly: LinkedIn, business email, visits and referrals. Professionals through Instagram, Facebook, LinkedIn and a website to enroll." data-es="A las empresas se llega directo: LinkedIn, correo empresarial, visitas y recomendaciones. A los profesionistas por Instagram, Facebook, LinkedIn y una página web para inscribirse.">Companies are reached directly: LinkedIn, business email, visits and referrals. Professionals through Instagram, Facebook, LinkedIn and a website to enroll.</p></div>
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M6 17V11M11 17V7M16 17v-4M21 17V4"/></svg></div><h3 data-en="Three formats" data-es="Tres modalidades">Three formats</h3><p data-en="In person at the client&#x27;s plant, virtual sessions and follow-ups, or a hybrid of both depending on each client." data-es="Presencial en la planta del cliente, sesiones y seguimientos virtuales, o una mezcla de ambas según cada cliente.">In person at the client's plant, virtual sessions and follow-ups, or a hybrid of both depending on each client.</p></div>
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></div><h3 data-en="A light digital stack" data-es="Herramientas digitales ligeras">A light digital stack</h3><p data-en="Website, WhatsApp Business, a shared workspace and a CRM to track leads, quotes and follow-ups." data-es="Página web, WhatsApp Business, un espacio de trabajo compartido y un CRM para dar seguimiento a prospectos y cotizaciones.">Website, WhatsApp Business, a shared workspace and a CRM to track leads, quotes and follow-ups.</p></div>
+  </div>
+</div></section>
+<!-- TECHNICAL -->
+<section id="technical"><div class="wrap">
+  <div class="k" data-en="04 · Technical study" data-es="04 · Estudio técnico">04 · Technical study</div>
+  <h2 data-en="How the service would &lt;em&gt;run.&lt;/em&gt;" data-es="Cómo &lt;em&gt;funcionaría&lt;/em&gt; el servicio.">How the service would <em>run.</em></h2>
+  <p class="lead" data-en="The team defined both service lines step by step, who does what in each one, and every resource needed to operate: equipment, software and licences, certifications to teach with official validity, spaces and people." data-es="El equipo definió las dos líneas de servicio paso a paso, quién hace qué en cada una y cada recurso necesario para operar: equipo, software y licencias, certificaciones para impartir con validez oficial, espacios y personas.">The team defined both service lines step by step, who does what in each one, and every resource needed to operate: equipment, software and licences, certifications to teach with official validity, spaces and people.</p>
+  <div class="pn rv es-proc">
+    <div class="es-ph"><div class="seg es-ps" role="group" aria-label="Process"><button type="button" class="on" data-p="c" data-en="Consulting project" data-es="Proyecto de consultoría">Consulting project</button><button type="button" data-p="k" data-en="Course" data-es="Curso">Course</button></div>
+    <div class="es-lanes"><span class="ln-c"><i></i><span data-en="Client" data-es="Cliente">Client</span></span><span class="ln-s"><i></i><span data-en="Sales" data-es="Ventas">Sales</span></span><span class="ln-x"><i></i><span data-en="Consultant / instructor" data-es="Consultor / instructor">Consultant / instructor</span></span><span class="ln-a"><i></i><span data-en="Administration" data-es="Administración">Administration</span></span><span class="ln-p"><i></i><span data-en="Digital platform" data-es="Plataforma digital">Digital platform</span></span></div></div>
+    <ol class="es-flow on es-fc"><li class="ln-c" style="--i:0"><i>1</i><span data-en="Request" data-es="Solicitud">Request</span></li><li class="ln-s" style="--i:1"><i>2</i><span data-en="Lead logged" data-es="Registro">Lead logged</span></li><li class="ln-x" style="--i:2"><i>3</i><span data-en="Plant visit &amp;amp; diagnosis" data-es="Visita y diagnóstico">Plant visit &amp; diagnosis</span></li><li class="ln-a" style="--i:3"><i>4</i><span data-en="Proposal &amp;amp; contract" data-es="Propuesta y contrato">Proposal &amp; contract</span></li><li class="ln-a" style="--i:4"><i>5</i><span data-en="First payment" data-es="Primer pago">First payment</span></li><li class="ln-x" style="--i:5"><i>6</i><span data-en="Improvements in the plant" data-es="Mejoras en planta">Improvements in the plant</span></li><li class="ln-a" style="--i:6"><i>7</i><span data-en="Results &amp;amp; final payment" data-es="Resultados y pago final">Results &amp; final payment</span></li><li class="ln-s" style="--i:7"><i>8</i><span data-en="Next service" data-es="Siguiente servicio">Next service</span></li></ol><ol class="es-flow es-fk"><li class="ln-c" style="--i:0"><i>1</i><span data-en="Sees an ad" data-es="Ve un anuncio">Sees an ad</span></li><li class="ln-s" style="--i:1"><i>2</i><span data-en="Questions answered" data-es="Resuelve dudas">Questions answered</span></li><li class="ln-p" style="--i:2"><i>3</i><span data-en="Enrolls &amp;amp; pays online" data-es="Se inscribe y paga en línea">Enrolls &amp; pays online</span></li><li class="ln-a" style="--i:3"><i>4</i><span data-en="Room or video link ready" data-es="Sala o liga lista">Room or video link ready</span></li><li class="ln-x" style="--i:4"><i>5</i><span data-en="Course" data-es="Curso">Course</span></li><li class="ln-p" style="--i:5"><i>6</i><span data-en="Final exam" data-es="Examen final">Final exam</span></li><li class="ln-x" style="--i:6"><i>7</i><span data-en="Official certificate" data-es="Constancia oficial">Official certificate</span></li><li class="ln-s" style="--i:7"><i>8</i><span data-en="Next course" data-es="Siguiente curso">Next course</span></li></ol>
+  </div>
+  <div class="es-res"><div class="rv"><b data-en="Equipment" data-es="Equipo">Equipment</b><span data-en="Laptops, cameras and microphones for live classes, a plant kit and Lean simulation games." data-es="Laptops, cámaras y micrófonos para clases en vivo, kit de planta y juegos de simulación Lean.">Laptops, cameras and microphones for live classes, a plant kit and Lean simulation games.</span></div><div class="rv"><b data-en="Software &amp;amp; licences" data-es="Software y licencias">Software &amp; licences</b><span data-en="Office suite, video classes, statistics software, a course platform, design tools, website and CRM." data-es="Paquetería de oficina, clases en video, software estadístico, plataforma de cursos, diseño, página web y CRM.">Office suite, video classes, statistics software, a course platform, design tools, website and CRM.</span></div><div class="rv"><b data-en="Certifications" data-es="Certificaciones">Certifications</b><span data-en="Official standards to design and teach courses, and registration as an external training agent." data-es="Estándares oficiales para diseñar e impartir cursos, y registro como agente capacitador externo.">Official standards to design and teach courses, and registration as an external training agent.</span></div><div class="rv"><b data-en="Spaces &amp;amp; people" data-es="Espacios y personas">Spaces &amp; people</b><span data-en="Coworking instead of an office, meeting rooms for clients, consulting partners, a junior consultant and admin support." data-es="Coworking en lugar de oficina, salas de juntas para clientes, socios consultores, un consultor junior y apoyo administrativo.">Coworking instead of an office, meeting rooms for clients, consulting partners, a junior consultant and admin support.</span></div></div>
+</div></section>
+<!-- FINANCIAL -->
+<section id="financial"><div class="wrap">
+  <div class="k" data-en="05 · Financial evaluation" data-es="05 · Evaluación económica">05 · Financial evaluation</div>
+  <h2 data-en="Does the money &lt;em&gt;add up?&lt;/em&gt;" data-es="¿Cuadran los &lt;em&gt;números?&lt;/em&gt;">Does the money <em>add up?</em></h2>
+  <p class="lead" data-en="The team turned the market and technical studies into a five-year financial model with a continuity period, and judged it with the standard criteria for investment projects. The company&#x27;s figures are not published; the simulator above shows the same logic with invented numbers." data-es="El equipo convirtió los estudios de mercado y técnico en un modelo financiero a cinco años con un periodo de continuidad, y lo evaluó con los criterios estándar de proyectos de inversión. Las cifras de la empresa no se publican; el simulador de arriba muestra la misma lógica con números inventados.">The team turned the market and technical studies into a five-year financial model with a continuity period, and judged it with the standard criteria for investment projects. The company's figures are not published; the simulator above shows the same logic with invented numbers.</p>
+  <div class="es-chips rv"><span class="tag" data-en="Initial investment" data-es="Inversión inicial">Initial investment</span><span class="tag" data-en="Operating costs" data-es="Costos de operación">Operating costs</span><span class="tag" data-en="Revenue projection" data-es="Proyección de ingresos">Revenue projection</span><span class="tag" data-en="Cash flows · 5 years + continuity" data-es="Flujos · 5 años + continuidad">Cash flows · 5 years + continuity</span><span class="tag" data-en="Depreciation" data-es="Depreciación">Depreciation</span><span class="tag" data-en="Financing sources" data-es="Fuentes de financiamiento">Financing sources</span><span class="tag" data-en="MARR · Fisher equation" data-es="TREMA · ecuación de Fisher">MARR · Fisher equation</span><span class="tag" data-en="NPV" data-es="VPN">NPV</span><span class="tag" data-en="IRR" data-es="TIR">IRR</span><span class="tag" data-en="Payback" data-es="Recuperación">Payback</span><span class="tag" data-en="ROI" data-es="ROI">ROI</span><span class="tag" data-en="Scenarios" data-es="Escenarios">Scenarios</span><span class="tag" data-en="Sensitivity analysis" data-es="Análisis de sensibilidad">Sensitivity analysis</span></div>
+  <ol class="es-steps"><li class="rv"><b>1</b><h3 data-en="Build the flows" data-es="Construir los flujos">Build the flows</h3><p data-en="Revenue from both service lines minus production, administration and sales costs, taxes and depreciation." data-es="Ingresos de ambas líneas menos costos de producción, administración y venta, impuestos y depreciación.">Revenue from both service lines minus production, administration and sales costs, taxes and depreciation.</p></li><li class="rv"><b>2</b><h3 data-en="Set the bar" data-es="Poner la vara">Set the bar</h3><p data-en="A minimum acceptable rate of return that combines expected inflation and the partners&#x27; required return." data-es="Una tasa mínima aceptable de rendimiento que combina la inflación esperada y el rendimiento que piden los socios.">A minimum acceptable rate of return that combines expected inflation and the partners' required return.</p></li><li class="rv"><b>3</b><h3 data-en="Judge it" data-es="Evaluarlo">Judge it</h3><p data-en="NPV, IRR, payback and ROI for the base scenario." data-es="VPN, TIR, recuperación y ROI para el escenario base.">NPV, IRR, payback and ROI for the base scenario.</p></li><li class="rv"><b>4</b><h3 data-en="Stress it" data-es="Estresarlo">Stress it</h3><p data-en="Pessimistic and optimistic scenarios, then sensitivity to revenue, investment and the discount rate." data-es="Escenarios pesimista y optimista, y después sensibilidad a ingresos, inversión y tasa de descuento.">Pessimistic and optimistic scenarios, then sensitivity to revenue, investment and the discount rate.</p></li></ol>
+</div></section>
+<!-- VERDICT -->
+<section id="verdict"><div class="wrap">
+  <div class="k" data-en="06 · Verdict" data-es="06 · Dictamen">06 · Verdict</div>
+  <h2 data-en="Viable, &lt;em&gt;with one condition.&lt;/em&gt;" data-es="Viable, &lt;em&gt;con una condición.&lt;/em&gt;">Viable, <em>with one condition.</em></h2>
+  <div class="es-vd rv">
+    <div class="es-vc ok"><b data-en="Base scenario" data-es="Escenario base">Base scenario</b><span data-en="Viable" data-es="Viable">Viable</span></div>
+    <div class="es-vc ok"><b data-en="Optimistic scenario" data-es="Escenario optimista">Optimistic scenario</b><span data-en="Viable" data-es="Viable">Viable</span></div>
+    <div class="es-vc no"><b data-en="Pessimistic scenario" data-es="Escenario pesimista">Pessimistic scenario</b><span data-en="Not viable" data-es="No viable">Not viable</span></div>
+  </div>
+  <p class="lead" data-en="The initial investment is not the risk. Most of the costs are fixed, mainly payroll, so a small drop in monthly sales turns the result negative. The decision depends on selling enough from the start." data-es="La inversión inicial no es el riesgo. La mayoría de los costos son fijos, sobre todo la nómina, así que una pequeña caída en las ventas mensuales vuelve negativo el resultado. La decisión depende de vender lo suficiente desde el inicio.">The initial investment is not the risk. Most of the costs are fixed, mainly payroll, so a small drop in monthly sales turns the result negative. The decision depends on selling enough from the start.</p>
+  <div class="es-rec"><div class="card rv"><span class="es-n">01</span><h3 data-en="Secure clients first" data-es="Primero asegurar clientes">Secure clients first</h3><p data-en="Sign the first clients before hiring the full team." data-es="Cerrar los primeros clientes antes de contratar a todo el equipo.">Sign the first clients before hiring the full team.</p></div><div class="card rv"><span class="es-n">02</span><h3 data-en="Watch sales every month" data-es="Vigilar ventas cada mes">Watch sales every month</h3><p data-en="Track sales and costs monthly against a minimum sales target." data-es="Seguir ventas y costos cada mes contra una meta mínima de ventas.">Track sales and costs monthly against a minimum sales target.</p></div><div class="card rv"><span class="es-n">03</span><h3 data-en="Validate the growth" data-es="Validar el crecimiento">Validate the growth</h3><p data-en="Check the projected growth with market data instead of assuming it." data-es="Comprobar el crecimiento proyectado con datos de mercado en lugar de suponerlo.">Check the projected growth with market data instead of assuming it.</p></div><div class="card rv"><span class="es-n">04</span><h3 data-en="Keep a reserve" data-es="Tener una reserva">Keep a reserve</h3><p data-en="Set aside a contingency reserve for unexpected costs." data-es="Apartar una reserva de contingencia para gastos imprevistos.">Set aside a contingency reserve for unexpected costs.</p></div><div class="card rv"><span class="es-n">05</span><h3 data-en="Cost everything" data-es="Costear todo">Cost everything</h3><p data-en="Make sure every requirement from the technical study is in the budget." data-es="Asegurar que cada requerimiento del estudio técnico esté en el presupuesto.">Make sure every requirement from the technical study is in the budget.</p></div><div class="card rv"><span class="es-n">06</span><h3 data-en="Grow gradually" data-es="Crecer poco a poco">Grow gradually</h3><p data-en="Add capacity as demand appears, not before." data-es="Agregar capacidad conforme aparezca la demanda, no antes.">Add capacity as demand appears, not before.</p></div></div>
+</div></section>
+<!-- ROLE -->
+<section id="role"><div class="wrap role">
+  <div>
+    <div class="k" data-en="07 · My role" data-es="07 · Mi rol">07 · My role</div>
+    <h2 data-en="I sized the &lt;em&gt;market.&lt;/em&gt;" data-es="Dimensioné el &lt;em&gt;mercado.&lt;/em&gt;">I sized the <em>market.</em></h2>
+    <ul>
+      <li data-en="&lt;b&gt;Demand with primary sources.&lt;/b&gt; Two surveys, one for companies and one for professionals, with a sample size set by confidence level and margin of error." data-es="&lt;b&gt;Demanda con fuentes primarias.&lt;/b&gt; Dos encuestas, una para empresas y otra para profesionistas, con un tamaño de muestra definido por nivel de confianza y margen de error."><b>Demand with primary sources.</b> Two surveys, one for companies and one for professionals, with a sample size set by confidence level and margin of error.</li>
+      <li data-en="&lt;b&gt;Demand with secondary sources.&lt;/b&gt; Segmentation of official statistics by geography, industry, size, age and income to count the target market." data-es="&lt;b&gt;Demanda con fuentes secundarias.&lt;/b&gt; Segmentación de estadísticas oficiales por geografía, giro, tamaño, edad y nivel socioeconómico para contar el mercado meta."><b>Demand with secondary sources.</b> Segmentation of official statistics by geography, industry, size, age and income to count the target market.</li>
+      <li data-en="&lt;b&gt;Competition.&lt;/b&gt; A benchmark of six players in three groups, compared on the same criteria." data-es="&lt;b&gt;Competencia.&lt;/b&gt; Una comparación de seis actores en tres grupos, con los mismos criterios."><b>Competition.</b> A benchmark of six players in three groups, compared on the same criteria.</li>
+      <li data-en="&lt;b&gt;Commercialization.&lt;/b&gt; Channels, formats and digital tools to reach companies and professionals." data-es="&lt;b&gt;Comercialización.&lt;/b&gt; Canales, modalidades y herramientas digitales para llegar a empresas y profesionistas."><b>Commercialization.</b> Channels, formats and digital tools to reach companies and professionals.</li>
+    </ul>
+  </div>
+  <div>
+    <div class="k" data-en="What I learned" data-es="Lo que aprendí">What I learned</div>
+    <div class="es-learn">
+      <div class="card rv"><h3 data-en="A market is a funnel" data-es="Un mercado es un embudo">A market is a funnel</h3><p data-en="The big number at the top means little. Each filter you justify makes the estimate smaller and more honest." data-es="El número grande de arriba dice poco. Cada filtro que justificas hace la estimación más pequeña y más honesta.">The big number at the top means little. Each filter you justify makes the estimate smaller and more honest.</p></div>
+      <div class="card rv"><h3 data-en="Viability lives in the assumptions" data-es="La viabilidad vive en los supuestos">Viability lives in the assumptions</h3><p data-en="A great NPV can flip with half a sale less per month. Sensitivity analysis is where the real decision is." data-es="Un gran VPN puede voltearse con media venta menos al mes. El análisis de sensibilidad es donde está la decisión real.">A great NPV can flip with half a sale less per month. Sensitivity analysis is where the real decision is.</p></div>
+      <div class="card rv"><h3 data-en="Fixed costs decide the risk" data-es="Los costos fijos deciden el riesgo">Fixed costs decide the risk</h3><p data-en="A light operation helps, but payroll does not wait for clients. Selling first and hiring second is a strategy, not a detail." data-es="Una operación ligera ayuda, pero la nómina no espera a los clientes. Vender primero y contratar después es una estrategia, no un detalle.">A light operation helps, but payroll does not wait for clients. Selling first and hiring second is a strategy, not a detail.</p></div>
+    </div>
+  </div>
+</div></section>
+</main>
+<footer class="wrap foot">
+  <span data-en="Academic project · Tecnológico de Monterrey · 2026 · No confidential company data included. Simulator numbers are invented." data-es="Proyecto académico · Tecnológico de Monterrey · 2026 · No incluye datos confidenciales de la empresa. Los números del simulador son inventados.">Academic project · Tecnológico de Monterrey · 2026 · No confidential company data included. Simulator numbers are invented.</span>
+  <a href="/#projects" data-en="← Back to all projects" data-es="← Volver a todos los proyectos">← Back to all projects</a>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement,lb=document.getElementById("lng");
+  function ES(){return root.lang==="es";}
+  function L(en,es){return ES()?es:en}
+  function setLang(l){root.lang=l;document.querySelectorAll("[data-en]").forEach(function(e){var v=e.getAttribute("data-"+l);if(v!==null)e.innerHTML=v;});
+    lb.setAttribute("aria-label",l==="es"?"Switch to English":"Cambiar a español");if(window.__idxLang)window.__idxLang(l);
+    document.title=l==="es"?"Estratelier · ¿Conviene abrirla? · José Rodrigo Ramos":"Estratelier · Should it open? · José Rodrigo Ramos";
+    thmLbl();if(window.__esRefresh)window.__esRefresh();}
+  lb.addEventListener("click",function(){var l=ES()?"en":"es";setLang(l);try{localStorage.setItem("lang",l)}catch(e){}});
+  document.getElementById("thm").addEventListener("click",function(){var t=root.getAttribute("data-theme")==="light"?"dark":"light";root.setAttribute("data-theme",t);try{localStorage.setItem("theme",t)}catch(e){}thmLbl();});
+  function thmLbl(){var es=ES(),d=root.getAttribute("data-theme")!=="light";document.getElementById("thm").setAttribute("aria-label",d?(es?"Cambiar a modo claro":"Switch to light mode"):(es?"Cambiar a modo oscuro":"Switch to dark mode"));}
+  if("IntersectionObserver" in window){var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");ro.unobserve(e.target);}});},{rootMargin:"0px 0px 15% 0px"});
+    document.querySelectorAll(".rv").forEach(function(el){ro.observe(el);});
+    var hero=document.querySelector(".hero");new IntersectionObserver(function(es){es.forEach(function(e){hero.classList.toggle("off",!e.isIntersecting)})},{rootMargin:"120px"}).observe(hero);}
+  else{document.querySelectorAll(".rv").forEach(function(el){el.classList.add("in");});}
+  /* hero: discrete on/off states, set a few times per 12 s cycle (cheaper than CSS animations) */
+  (function(){var hero=document.querySelector(".hero"),tr=document.querySelector(".es-trol");
+    function ph(){if(hero.classList.contains("off")||document.hidden)return;var a=tr&&tr.getAnimations?tr.getAnimations()[0]:null,t=a&&a.currentTime!=null?a.currentTime:performance.now(),f=(t%12000)/12000;
+      var on={"h-c1":f>=.08,"h-c2":f>=.17,"h-c3":f>=.26,"h-f1":f>=.10&&f<.94,"h-f2":f>=.25&&f<.94,"h-f3":f>=.40&&f<.94,"h-f4":f>=.55&&f<.94,"h-vb":f>=.40&&f<.66,"h-vp":f>=.68&&f<.89};
+      for(var k in on){if(hero.classList.contains(k)!==on[k])hero.classList.toggle(k,on[k]);}}
+    ph();setInterval(ph,200);})();
+  var NS="http://www.w3.org/2000/svg";
+  function el(t,a,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
+  function clear(s){while(s.firstChild)s.removeChild(s.firstChild);}
+  function nf(v,d){return v.toLocaleString("en-US",{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+  function money(v){var a=Math.abs(v),s=v<0?"−$":"$";return a>=1e6?s+nf(a/1e6,2)+" M":s+nf(a/1e3,0)+" k";}
+
+  /* ================= SIMULATOR (invented numbers) ================= */
+  var A={price:60000,gprice:24000,fixed:320000,varp:.04,inv:250000,tax:.30,dep:.30};
+  var PRE={p:{pr:4.5,gr:1.5,g:5,c:6,r:18},b:{pr:5,gr:2,g:10,c:5,r:18},o:{pr:5.5,gr:2.5,g:15,c:4,r:18}};
+  var S={pr:5,gr:2,g:10,c:5,r:18};
+  var SL=[["pr",["Consulting projects / month","Proyectos de consultoría / mes"],2,8,.5,function(v){return nf(v,1)}],["gr",["Course groups / month","Grupos de curso / mes"],0,6,.5,function(v){return nf(v,1)}],["g",["Revenue growth / year","Crecimiento de ingresos / año"],0,20,1,function(v){return v+"%"}],["c",["Cost increase / year","Aumento de costos / año"],2,10,1,function(v){return v+"%"}],["r",["Minimum rate of return (MARR)","Tasa mínima (TREMA)"],8,35,1,function(v){return v+"%"}]];
+  function model(s,o){o=o||{};var price=A.price*(o.price||1),fixed=A.fixed*(o.fixed||1),pr=s.pr*(o.vol||1),gr=s.gr*(o.vol||1),g=s.g/100*(o.g||1),c=s.c/100,r=s.r/100*(o.r||1);
+    var rev0=(pr*price+gr*A.gprice*(o.price||1))*12,F=[-A.inv],dep=A.inv*A.dep,depLeft=A.inv;
+    for(var y=1;y<=5;y++){var rev=rev0*Math.pow(1+g,y-1),cost=fixed*12*Math.pow(1+c,y-1)+rev*A.varp,d=Math.min(dep,depLeft);depLeft-=d;var ebit=rev-cost-d,tx=ebit>0?ebit*A.tax:0;F.push(ebit-tx+d);}
+    var cont=F[5]*(1-Math.pow(1+r,-5))/r;
+    var npv=F[0];for(y=1;y<=5;y++)npv+=(F[y]+(y===5?cont:0))/Math.pow(1+r,y);
+    return {F:F,cont:cont,npv:npv,r:r,rev0:rev0};}
+  function irr(m){var f=m.F.slice();f[5]+=m.cont;function v(x){var s=0;for(var i=0;i<f.length;i++)s+=f[i]/Math.pow(1+x,i);return s}
+    if(v(-.9)*v(10)>0)return null;var lo=-.9,hi=10;for(var k=0;k<80;k++){var mid=(lo+hi)/2;if(v(lo)*v(mid)<=0)hi=mid;else lo=mid}var x=(lo+hi)/2;return x>-.89?x:null;}
+  function payback(m){var c=m.F[0];for(var y=1;y<=5;y++){var n=c+m.F[y];if(n>=0)return y-1+(-c)/m.F[y];c=n;}return null;}
+  var slBox=document.getElementById("es-sl");
+  function drawSliders(){slBox.innerHTML="";SL.forEach(function(d){var w=document.createElement("div");w.className="es-r";w.innerHTML='<label for="es-'+d[0]+'"><span>'+L(d[1][0],d[1][1])+'</span><b id="es-v'+d[0]+'">'+d[5](S[d[0]])+'</b></label><input type="range" id="es-'+d[0]+'" min="'+d[2]+'" max="'+d[3]+'" step="'+d[4]+'" value="'+S[d[0]]+'">';slBox.appendChild(w);
+      w.querySelector("input").addEventListener("input",function(e){S[d[0]]=+e.target.value;document.getElementById("es-v"+d[0]).textContent=d[5](S[d[0]]);markPre();drawSim();});});
+    document.getElementById("es-asl").innerHTML=[L("Price per consulting project: ","Precio por proyecto: ")+"$"+nf(A.price),L("Price per course group: ","Precio por grupo de curso: ")+"$"+nf(A.gprice),L("Fixed costs: ","Costos fijos: ")+"$"+nf(A.fixed)+L(" / month (team, office, marketing)"," / mes (equipo, oficina, marketing)"),L("Variable costs: 4% of revenue","Costos variables: 4% de los ingresos"),L("Initial investment: ","Inversión inicial: ")+"$"+nf(A.inv),L("Income tax 30% · depreciation 30% / year","ISR 30% · depreciación 30% / año"),L("5 years + 5 years of continuity at the year-5 flow","5 años + 5 años de continuidad con el flujo del año 5")].map(function(x){return "<li>"+x+"</li>"}).join("");}
+  function markPre(){var k=null;Object.keys(PRE).forEach(function(p){var P=PRE[p];if(P.pr===S.pr&&P.gr===S.gr&&P.g===S.g&&P.c===S.c&&P.r===S.r)k=p});document.querySelectorAll(".es-pre button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-s")===k)});}
+  document.querySelectorAll(".es-pre button").forEach(function(b){b.addEventListener("click",function(){var P=PRE[b.getAttribute("data-s")];Object.keys(P).forEach(function(k){S[k]=P[k]});drawSliders();markPre();drawSim();})});
+  function drawSim(){var m=model(S),i=irr(m),pb=payback(m),ok=m.npv>0&&i!==null&&i>m.r,close=Math.abs(m.npv)<A.inv*1.2;
+    var v=document.getElementById("es-ver");v.className="es-ver "+(ok?(close?"wt":"ok"):"no");
+    v.innerHTML="<i></i><div><b>"+(ok?(close?L("Viable, barely","Viable, por poco"):L("Viable","Viable")):L("Not viable","No viable"))+"</b><br><span>"+(ok?L("NPV above zero and IRR above the minimum rate.","VPN mayor a cero y TIR mayor a la tasa mínima."):L("The flows do not pay back the investment at the minimum rate.","Los flujos no pagan la inversión a la tasa mínima."))+"</span></div>";
+    document.getElementById("es-kpis").innerHTML=[[L("NPV","VPN"),money(m.npv),L("at ","al ")+S.r+"%"],[L("IRR","TIR"),i===null?L("None","No existe"):nf(i*100,1)+"%",L("vs MARR ","vs TREMA ")+S.r+"%"],[L("Payback","Recuperación"),pb===null?L("> 5 yrs","> 5 años"):nf(pb,1)+L(" yrs"," años"),L("simple, years","simple, años")],[L("Revenue · year 1","Ingresos · año 1"),money(m.rev0),L("projects + courses","proyectos + cursos")]].map(function(x){return '<div class="es-kpi"><span>'+x[0]+"</span><b>"+x[1]+"</b><small>"+x[2]+"</small></div>"}).join("");
+    /* cash flow chart */
+    var s=document.getElementById("es-cf");clear(s);s.setAttribute("class","es-svg");var X0=46,X1=410,Y1=14,Y0=196,vals=m.F.concat([m.cont]),cum=[],c=0;m.F.forEach(function(f){c+=f;cum.push(c)});
+    var mx=Math.max.apply(null,vals.concat(cum).map(Math.abs).concat([1])),hi=Math.max(0,Math.max.apply(null,vals.concat(cum))),lo=Math.min(0,Math.min.apply(null,vals.concat(cum)));if(hi===lo)hi=1;
+    function yy(v){return Y1+(hi-v)/(hi-lo)*(Y0-Y1)}var n=7,bw=(X1-X0)/n;
+    [lo,0,hi].forEach(function(t){s.appendChild(el("line",{x1:X0,x2:X1,y1:yy(t),y2:yy(t),"class":t===0?"zero":"gr"}));s.appendChild(el("text",{x:X0-6,y:yy(t)+4,"text-anchor":"end","class":"tk"},money(t)))});
+    vals.forEach(function(v,k){var x=X0+k*bw+5,y=Math.min(yy(v),yy(0)),h=Math.max(1,Math.abs(yy(v)-yy(0)));s.appendChild(el("rect",{x:x,y:y,width:bw-10,height:h,rx:3,"class":k===6?("ct"+(v<0?" n":"")):(v<0?"neg":"pos")}));
+      s.appendChild(el("text",{x:x+(bw-10)/2,y:Y0+16,"text-anchor":"middle","class":"tk"},k===6?L("+5 yrs","+5 años"):(L("Y","A")+k)))});
+    var pts=cum.map(function(v,k){return (X0+k*bw+bw/2).toFixed(1)+","+yy(v).toFixed(1)}).join(" ");s.appendChild(el("polyline",{points:pts,"class":"cum"}));cum.forEach(function(v,k){s.appendChild(el("circle",{cx:X0+k*bw+bw/2,cy:yy(v),r:2.6,"class":"cumd"}))});
+    document.getElementById("es-flg").innerHTML='<span><i style="background:var(--st-g)"></i>'+L("Flow","Flujo")+'</span><span><i style="background:var(--fg)"></i>'+L("Cumulative","Acumulado")+'</span><span><i style="background:color-mix(in srgb,var(--st-g) 35%,transparent);outline:1px dashed var(--st-g)"></i>'+L("Continuity (value)","Continuidad (valor)")+"</span>";
+    /* break-even */
+    var b=document.getElementById("es-be");clear(b);b.setAttribute("class","es-svg");var P=[],bx0=50,bx1=408,by1=14,by0=190;for(var p=2;p<=8.001;p+=.25){var t={};for(var k in S)t[k]=S[k];t.pr=p;P.push([p,model(t).npv])}
+    var mn=Math.min(0,Math.min.apply(null,P.map(function(q){return q[1]}))),mxv=Math.max(0,Math.max.apply(null,P.map(function(q){return q[1]})));
+    function bxp(p){return bx0+(p-2)/6*(bx1-bx0)}function byp(v){return by1+(mxv-v)/(mxv-mn||1)*(by0-by1)}
+    [mn,0,mxv].forEach(function(t){b.appendChild(el("line",{x1:bx0,x2:bx1,y1:byp(t),y2:byp(t),"class":t===0?"zero":"gr"}));b.appendChild(el("text",{x:bx0-6,y:byp(t)+4,"text-anchor":"end","class":"tk"},money(t)))});
+    for(p=2;p<=8;p++)b.appendChild(el("text",{x:bxp(p),y:by0+16,"text-anchor":"middle","class":"tk"},p));
+    b.appendChild(el("text",{x:(bx0+bx1)/2,y:by0+32,"text-anchor":"middle","class":"tx"},L("Consulting projects per month","Proyectos de consultoría al mes")));
+    var be=null;for(k=1;k<P.length;k++)if(P[k-1][1]<0&&P[k][1]>=0){be=P[k-1][0]+(0-P[k-1][1])/(P[k][1]-P[k-1][1])*.25;break}
+    if(be!==null){b.appendChild(el("line",{x1:bxp(be),x2:bxp(be),y1:by1,y2:by0,"class":"be"}));b.appendChild(el("text",{x:bxp(be)+4,y:by1+10,"class":"vl"},L("break-even ≈ ","equilibrio ≈ ")+nf(be,1)))}
+    b.appendChild(el("polyline",{points:P.map(function(q){return bxp(q[0]).toFixed(1)+","+byp(q[1]).toFixed(1)}).join(" "),"class":"ln"}));
+    b.appendChild(el("circle",{cx:bxp(S.pr),cy:byp(m.npv),r:6,"class":"mk"}));
+    document.getElementById("es-bec").innerHTML=be===null?(P[0][1]>=0?L("Viable even at 2 projects a month with these assumptions.","Viable incluso con 2 proyectos al mes con estos supuestos."):L("With these assumptions, no volume between 2 and 8 projects makes it viable.","Con estos supuestos, ningún volumen entre 2 y 8 proyectos lo vuelve viable.")):
+      L("Below <b>"+nf(be,1)+" projects a month</b> the NPV turns negative. You are at "+nf(S.pr,1)+".","Por debajo de <b>"+nf(be,1)+" proyectos al mes</b> el VPN se vuelve negativo. Estás en "+nf(S.pr,1)+".");
+    /* tornado */
+    var V=[["vol",L("Sales volume","Volumen de ventas")],["price",L("Prices","Precios")],["fixed",L("Fixed costs","Costos fijos")],["g",L("Revenue growth","Crecimiento de ingresos")],["r",L("Minimum rate (MARR)","Tasa mínima (TREMA)")]];
+    var rows=V.map(function(v){var a={},z={};a[v[0]]=.9;z[v[0]]=1.1;return {n:v[1],lo:model(S,a).npv-m.npv,hi:model(S,z).npv-m.npv}}).sort(function(a,b){return (Math.abs(b.hi)+Math.abs(b.lo))-(Math.abs(a.hi)+Math.abs(a.lo))});
+    var tr=document.getElementById("es-tor");clear(tr);tr.setAttribute("class","es-svg");var tx0=190,tx1=700,cx=(tx0+tx1)/2,tm=Math.max.apply(null,rows.map(function(r){return Math.max(Math.abs(r.lo),Math.abs(r.hi))}))||1;
+    tr.appendChild(el("line",{x1:cx,x2:cx,y1:6,y2:176,"class":"zero"}));
+    rows.forEach(function(r,k){var y=12+k*33;tr.appendChild(el("text",{x:tx0-10,y:y+15,"text-anchor":"end","class":"tx"},r.n));
+      [["lo",r.lo],["hi",r.hi]].forEach(function(q){var w=Math.abs(q[1])/tm*(tx1-cx-60),x=q[1]<0?cx-w:cx;tr.appendChild(el("rect",{x:x,y:y,width:Math.max(1,w),height:20,rx:3,"class":q[1]<0?"lo":"hi"}));
+        tr.appendChild(el("text",{x:q[1]<0?x-6:x+w+6,y:y+14,"text-anchor":q[1]<0?"end":"start","class":"vl"},(q[1]<0?"":"+")+money(q[1])))})});
+    document.getElementById("es-torc").innerHTML=L("Bars show what happens to the NPV when each input moves 10% down and 10% up. <b>"+rows[0].n+"</b> moves the result the most.","Las barras muestran qué le pasa al VPN si cada variable baja y sube 10%. <b>"+rows[0].n+"</b> es la que más mueve el resultado.");}
+  /* ================= SAMPLE SIZE ================= */
+  var SS={c:95,e:15,p:50},ssBox=document.getElementById("es-ss");var Z={90:1.645,95:1.96,99:2.576};
+  function drawSS(){var z=Z[SS.c],n=Math.ceil(z*z*(SS.p/100)*(1-SS.p/100)/Math.pow(SS.e/100,2));
+    ssBox.innerHTML='<div class="r"><span>'+L("Confidence","Confianza")+'</span><div class="seg" role="group" aria-label="Confidence">'+[90,95,99].map(function(c){return '<button type="button" data-c="'+c+'" class="'+(c===SS.c?"on":"")+'">'+c+"%</button>"}).join("")+'</div><span></span></div>'+
+      '<div class="r"><label for="es-e">'+L("Margin of error","Margen de error")+'</label><input type="range" id="es-e" min="3" max="20" step="1" value="'+SS.e+'"><span class="v" id="es-ev">±'+SS.e+"%</span></div>"+
+      '<div class="res"><b id="es-n">'+nf(n)+"</b><span>"+L("responses needed per segment","respuestas necesarias por segmento")+"</span></div><code>n = Z² · p(1−p) / E² · Z = "+z+" · p = 0.5</code>"+
+      '<p class="es-cap">'+L("A tighter margin costs many more responses. The study accepted a wider margin for an exploratory stage with limited time and budget.","Un margen más estrecho cuesta muchas más respuestas. El estudio aceptó un margen más amplio por ser una etapa exploratoria con tiempo y presupuesto limitados.")+"</p>";
+    ssBox.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){SS.c=+b.getAttribute("data-c");drawSS()})});
+    var e=document.getElementById("es-e");e.addEventListener("input",function(){SS.e=+e.value;var z2=Z[SS.c];document.getElementById("es-ev").textContent="±"+SS.e+"%";document.getElementById("es-n").textContent=nf(Math.ceil(z2*z2*.25/Math.pow(SS.e/100,2)));});}
+  /* funnels, processes */
+  function segSwitch(sel,attr,map){document.querySelectorAll(sel+" button").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll(sel+" button").forEach(function(x){x.classList.toggle("on",x===b)});var k=b.getAttribute(attr);Object.keys(map).forEach(function(m){var t=document.querySelector(map[m]);t.classList.remove("on");if(m===k){void t.offsetWidth;t.classList.add("on")}})})})}
+  segSwitch(".es-fs","data-f",{b2b:".es-f-b2b",b2c:".es-f-b2c"});
+  segSwitch(".es-ps","data-p",{c:".es-fc",k:".es-fk"});
+  /* ================= POSITIONING MAP ================= */
+  var G=0,DOTS=[[0,300,60],[0,250,110],[1,190,100],[1,150,70],[2,70,190],[2,290,25]];
+  var GC=[["Leaders: strong in hands-on, in-plant implementation and accreditations, but prices are by quotation and self-paced courses are almost absent.","Líderes: fuertes en implementación práctica en planta y en acreditaciones, pero cobran por cotización y casi no tienen cursos a tu ritmo."],
+    ["Direct competitors: diagnosis, training and improvement support, some public course prices, and only a few online formats.","Competidores directos: diagnóstico, capacitación y acompañamiento, algunos precios públicos de cursos y pocas opciones en línea."],
+    ["New entrants: either flexible learning experiences with little plant work, or project consulting with no open courses.","Nuevos entrantes: o experiencias de aprendizaje flexibles con poco trabajo en planta, o consultoría por proyecto sin cursos abiertos."]];
+  function drawMap(){var s=document.getElementById("es-pm");clear(s);s.setAttribute("class","es-svg");var X0=40,X1=370,Y0=226,Y1=10;
+    s.appendChild(el("line",{x1:X0,x2:X1,y1:Y0,y2:Y0,"class":"ax"}));s.appendChild(el("line",{x1:X0,x2:X0,y1:Y1,y2:Y0,"class":"ax"}));
+    s.appendChild(el("line",{x1:(X0+X1)/2,x2:(X0+X1)/2,y1:Y1,y2:Y0,"class":"gr"}));s.appendChild(el("line",{x1:X0,x2:X1,y1:(Y0+Y1)/2,y2:(Y0+Y1)/2,"class":"gr"}));
+    s.appendChild(el("text",{x:(X0+X1)/2,y:Y0+22,"text-anchor":"middle","class":"tx"},L("Hands-on work in the plant →","Trabajo práctico en planta →")));
+    s.appendChild(el("text",{x:14,y:(Y0+Y1)/2,"text-anchor":"middle","class":"tx",transform:"rotate(-90 14 "+((Y0+Y1)/2)+")"},L("Learning flexibility →","Flexibilidad para aprender →")));
+    var tx=X0+315*(X1-X0)/330,ty=Y0-195*(Y0-Y1)/220;s.appendChild(el("circle",{cx:tx,cy:ty,r:20,"class":"tg"}));s.appendChild(el("text",{x:tx-28,y:ty+4,"text-anchor":"end","class":"tgt"},L("Estratelier's target","Objetivo de Estratelier")));
+    DOTS.forEach(function(d){s.appendChild(el("circle",{cx:X0+d[1]*(X1-X0)/330,cy:Y0-d[2]*(Y0-Y1)/220,r:d[0]===G?7:5,"class":"dot g"+d[0]+(d[0]===G?"":" dim")}))});
+    document.getElementById("es-gc").textContent=L(GC[G][0],GC[G][1])+" "+L("(Positions are qualitative, from the benchmark criteria.)","(Las posiciones son cualitativas, a partir de los criterios de la comparación.)");}
+  document.querySelectorAll(".es-gs button").forEach(function(b){b.addEventListener("click",function(){G=+b.getAttribute("data-g");document.querySelectorAll(".es-gs button").forEach(function(x){x.classList.toggle("on",x===b)});drawMap()})});
+  window.__esRefresh=function(){drawSliders();drawSim();drawSS();drawMap();};
+  window.__esRefresh();
+  if(root.lang==="es")setLang("es");
+})();
+</script>
+<script>
+(function(){var box=document.getElementById("idx"),b=document.getElementById("idx-b"),p=document.getElementById("idx-p");
+  document.body.id=document.body.id||"top";
+  var items=[["#top","Top","Inicio"]];
+  [].forEach.call(document.querySelectorAll("main section[id]"),function(sec){var k=sec.querySelector(".k");if(k)items.push(["#"+sec.id,k.getAttribute("data-en"),k.getAttribute("data-es")]);});
+  items.forEach(function(x){var a=document.createElement("a");a.href=x[0];a.textContent=x[1];p.appendChild(a);});
+  var links=[].slice.call(p.querySelectorAll("a"));
+  window.__idxLang=function(l){links.forEach(function(a,i){a.textContent=items[i][l==="es"?2:1];});};
+  if(document.documentElement.lang==="es")window.__idxLang("es");
+  function set(o){box.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false");}
+  b.addEventListener("click",function(e){e.stopPropagation();set(!box.classList.contains("open"));});
+  links.forEach(function(a){a.addEventListener("click",function(){set(false);});});
+  document.addEventListener("click",function(e){if(!box.contains(e.target))set(false);});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&box.classList.contains("open")){set(false);b.focus();}});
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute("href"));});
+  var tops=[],last=-1,tk=0;function measure(){var sy=window.scrollY;tops=secs.map(function(s){return s?s.getBoundingClientRect().top+sy:0});}function spy(){tk=0;var y=window.scrollY+innerHeight*.35,cur=0;for(var i=1;i<tops.length;i++){if(tops[i]<=y)cur=i;}if(cur===last)return;last=cur;links.forEach(function(a,i){a.classList.toggle("cur",i===cur);});}function onScroll(){if(!tk){tk=1;setTimeout(spy,120);}}measure();addEventListener("resize",function(){measure();spy()});addEventListener("load",function(){measure();spy()});setTimeout(measure,1500);
+  addEventListener("scroll",onScroll,{passive:true});spy();})();
+</script>
+<script>(function(){var L=[].slice.call(document.querySelectorAll(".rv"));if(!L.length)return;var tk=0;function chk(){tk=0;var h=innerHeight*1.15;L=L.filter(function(e){if(e.classList.contains("in"))return false;if(e.getBoundingClientRect().top<h){e.classList.add("in");return false}return true});if(!L.length)removeEventListener("scroll",on)}function on(){if(!tk){tk=1;setTimeout(chk,100)}}addEventListener("scroll",on,{passive:true});addEventListener("hashchange",function(){setTimeout(chk,50)})})();</script>
+</body>
+</html>
