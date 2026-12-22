@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head><script>/* perf: cap JS animations at ~30 fps */(function(){var R=window.requestAnimationFrame,C=window.cancelAnimationFrame;if(!R||window.__fpsCap)return;window.__fpsCap=1;var Q={},n=0,last=0,on=false;function tick(t){on=false;if(t-last<31){on=true;R(tick);return;}last=t;var q=Q;Q={};for(var k in q)if(q.hasOwnProperty(k)){try{q[k](t);}catch(e){setTimeout(function(){throw e;});}}}window.requestAnimationFrame=function(cb){n++;Q[n]=cb;if(!on){on=true;R(tick);}return n;};window.cancelAnimationFrame=function(id){delete Q[id];};})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cervecería Rrëy · From stoppage log to decisions · José Rodrigo Ramos</title>
+<meta name="description" content="Academic industry project with Cervecería Rrëy: Python automation that turns a bottling-line stoppage log into weekly and monthly Paretos, and a continuous-improvement tracking system.">
+<meta property="og:title" content="Cervecería Rrëy · From stoppage log to decisions">
+<meta property="og:description" content="Python automation for stoppage analysis + a continuous-improvement tracking system. Interactive demo with synthetic data.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ramosgarciajoserodrigo-lab.github.io/cerveceria-rrey/">
+<meta property="og:image" content="https://ramosgarciajoserodrigo-lab.github.io/cerveceria-rrey/og.jpg?v=1">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Turning a stoppage log into decisions · Cervecería Rrëy project · José Rodrigo Ramos García">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ramosgarciajoserodrigo-lab.github.io/cerveceria-rrey/og.jpg?v=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>(function(){var t,l;try{t=localStorage.getItem("theme");l=localStorage.getItem("lang")}catch(e){}if(t!=="light"&&t!=="dark")t="dark";document.documentElement.setAttribute("data-theme",t);if(l==="es")document.documentElement.lang="es";})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0a0b10;--bg-2:#0e1017;--panel:#12151e;--panel-2:#181c27;--line:#242938;--line-2:#323849;--fg:#f1eee8;--fg-2:#bcc0ca;--fg-3:#8a8fa0;--amber:#e2c066;--melt:#ff7a2f;--arc:#7fd3ff;--ok:#4fd89b;--bad:#ff6b5e;
+  --head:"Fraunces",Georgia,"Times New Roman",serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+html[data-theme="light"]{--bg:#f6f5f1;--bg-2:#eeece6;--panel:#ffffff;--panel-2:#f3f1ec;--line:#e2ded5;--line-2:#d1ccc1;--fg:#15171e;--fg-2:#3f4452;--fg-3:#5b606e;--amber:#866a14;--melt:#b8460f;--arc:#136f8a;--ok:#127a4c;--bad:#c2331f;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+/* header */
+.top{display:none;position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--head);font-weight:700;font-size:16px}
+.brand svg{width:24px;height:24px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav a.back{font-size:14px;color:var(--fg-2);text-decoration:none;margin-right:6px}
+.nav a.back:hover{color:var(--amber)}
+.tb{height:36px;min-width:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--panel);color:var(--fg-2);font:600 13px var(--body);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.tb:hover{border-color:var(--amber);color:var(--fg)}
+.tb svg{width:16px;height:16px}
+/* sections */
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.k{font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+h1{font-family:var(--head);font-weight:700;font-size:clamp(34px,5.4vw,58px);line-height:1.03;letter-spacing:-.025em;margin:12px 0 16px}
+h1 em,h2 em{font-style:normal;color:var(--amber)}
+.nw{white-space:nowrap}
+h2{font-family:var(--head);font-weight:700;font-size:clamp(26px,3.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin:8px 0 12px}
+h3{font-family:var(--head);font-weight:700;font-size:19px;margin:0 0 6px}
+p{line-height:1.65;color:var(--fg-2);margin:0 0 12px}
+.lead{font-size:18.5px;max-width:780px}
+.sub{font-size:16px;max-width:760px}
+.hero{padding:44px 0 48px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:center}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.tag{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line-2);color:var(--fg-2);background:var(--panel)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:30px}
+.stat{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.stat b{display:block;font-family:var(--head);font-size:28px;color:var(--fg)}
+.stat span{font-size:13px;color:var(--fg-3)}
+.stat.lit{border-color:color-mix(in srgb,var(--amber) 55%,transparent)}
+.stat.lit b{color:var(--amber)}
+.ill{border-radius:20px;border:1px solid var(--line-2);background:linear-gradient(180deg,#121520,#0a0b10);overflow:hidden}
+.ill svg{display:block;width:100%;height:auto}
+.cap{font-size:12.5px;color:var(--fg-3);margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.card p{font-size:15px;margin:0}
+.card .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;margin-bottom:12px;background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber)}
+.card .ic svg{width:20px;height:20px}
+/* role */
+.role{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.role ul{margin:0;padding-left:18px;color:var(--fg-2);line-height:1.7}
+.role li b{color:var(--fg)}
+.foot{padding:26px 0 40px;font-size:13px;color:var(--fg-3);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot a{color:var(--fg-2)}
+
+
+/* ===== hero v2 (same layout as Traffic Light / Ternium) ===== */
+.hero{position:relative;overflow:hidden;min-height:560px;display:flex;align-items:flex-end;padding:120px 0 44px;isolation:isolate;border-bottom:0}
+.hero .scene{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(7,10,18,.92) 0%,rgba(7,10,18,.7) 38%,rgba(7,10,18,0) 70%),linear-gradient(0deg,var(--bg) 0%,rgba(7,10,18,0) 30%)}
+html[data-theme="light"] .hero:after{background:linear-gradient(90deg,rgba(246,245,241,.95) 0%,rgba(246,245,241,.74) 38%,rgba(246,245,241,0) 70%),linear-gradient(0deg,var(--bg) 0%,rgba(246,245,241,0) 30%)}
+.hero .wrap{width:100%}
+.hero h1{font-size:clamp(38px,6.2vw,70px);font-weight:700;letter-spacing:-.02em;margin:14px 0 16px;max-width:13ch;line-height:1.02}
+.hero .k{font-size:13px;letter-spacing:.18em}
+.hero .lead{max-width:54ch}
+.hero .stats{margin-top:34px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--fg-3);margin-top:18px;max-width:620px}
+/* floating nav (same as Traffic Light / Ternium, CINIA red) */
+/* Nav */
+.back-home{position:fixed;z-index:60;top:calc(14px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px));display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(7,10,18,.82);backdrop-filter:blur(8px);border:1px solid #e2c066;color:#e2c066;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.45);transition:transform .2s,background .2s}
+.back-home:hover,.back-home:focus-visible{transform:translateX(-3px);background:#e2c066;color:#1a1404;outline:none}
+.tr{position:fixed;z-index:60;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));display:flex;align-items:center;gap:10px}
+.lng{position:relative;display:inline-flex;padding:3px;border-radius:999px;background:rgba(7,10,18,.82);backdrop-filter:blur(8px);border:1px solid #e2c066;cursor:pointer;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:600}
+.lng span{padding:5px 10px;border-radius:999px;color:var(--fg-2);transition:background .2s,color .2s}
+html[lang="en"] .lng span[data-l="en"],html[lang="es"] .lng span[data-l="es"]{background:#e2c066;color:#1a1404}
+.lng:focus-visible{outline:2px solid #e2c066;outline-offset:2px}
+.idx{position:relative;flex:none}
+.idx-b{display:inline-flex;align-items:center;gap:7px;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:600;color:#1a1404;background:#e2c066;border:0;border-radius:8px;padding:7px 11px;cursor:pointer;transition:filter .2s;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.idx-b:hover{filter:brightness(1.08)}
+.idx-b:focus-visible{outline:2px solid #f3efe6;outline-offset:2px}
+.idx-b svg{width:15px;height:15px}
+.idx-b .chev{width:12px;height:12px;transition:transform .2s}
+.idx.open .idx-b .chev{transform:rotate(180deg)}
+.idx-p{display:none;position:absolute;right:0;top:calc(100% + 10px);min-width:230px;max-height:calc(100vh - 90px);overflow:auto;background:#11131b;border:1px solid #2a2f3d;border-radius:14px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.idx.open .idx-p{display:block;animation:idxin .18s ease-out}
+.idx-p .il{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:#7d8597;padding:6px 10px 8px}
+.idx-p a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:#aab1c0;text-decoration:none;font-size:15px;font-family:inherit}
+.idx-p a:before{content:"";width:6px;height:6px;border-radius:50%;background:#2a2f3d;flex:none;transition:background .2s}
+.idx-p a:hover,.idx-p a:focus-visible{background:#1a1e29;color:#f3efe6;outline:none}
+.idx-p a.cur{color:#f3efe6}
+.idx-p a.cur:before{background:#e2c066;box-shadow:0 0 8px #e2c066}
+@media (max-width:640px){.idx-b{padding:7px 9px}.idx-b .chev{display:none}.tr{gap:8px}}
+.thm{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:999px;cursor:pointer;padding:0;color:#e2c066;background:rgba(7,10,18,.82);border:1px solid #e2c066;backdrop-filter:blur(8px);transition:transform .2s}
+.thm:hover{transform:rotate(-12deg)}
+.thm:focus-visible{outline:2px solid #e2c066;outline-offset:2px}
+.thm svg{width:17px;height:17px;grid-area:1/1}
+html[data-theme="dark"] .thm .i-moon,html[data-theme="light"] .thm .i-sun{display:none}
+.back-home,.lng,.thm{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.back-home,.lng,.thm{background:rgba(7,10,18,.94)}
+.back-home{font-weight:700}
+html[data-theme="dark"] .lng span{color:#ece6dc}
+html[data-theme="dark"] .back-home{color:#e2c066;border-width:1.5px}
+html[data-theme="light"] .back-home,html[data-theme="light"] .lng,html[data-theme="light"] .thm{background:rgba(255,255,255,.94);border-color:#866a14;box-shadow:0 6px 18px rgba(20,20,30,.12)}
+html[data-theme="light"] .back-home,html[data-theme="light"] .thm{color:#866a14}
+html[data-theme="light"] .back-home:hover,html[data-theme="light"] .back-home:focus-visible{background:#e2c066;color:#1a1404}
+html[data-theme="light"] .lng span{color:#5b6070}
+html[data-theme="light"] .idx-b{box-shadow:0 6px 18px rgba(20,20,30,.15)}
+html[data-theme="light"] .idx-p{background:#ffffff;border-color:#ddd7cc;box-shadow:0 18px 40px -12px rgba(21,23,30,.25)}
+html[data-theme="light"] .idx-p .il{color:#6f7483}
+html[data-theme="light"] .idx-p a{color:#474c5b}
+html[data-theme="light"] .idx-p a:before{background:#d1ccc1}
+html[data-theme="light"] .idx-p a:hover,html[data-theme="light"] .idx-p a:focus-visible{background:#f3f1ec;color:#15171e}
+html[data-theme="light"] .idx-p a.cur{color:#15171e;background:#f3f1ec}
+.idx-p a.cur{background:#1a1e29}
+
+/* motion */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+.cam-scan{animation:scan 3.2s linear infinite}
+@keyframes scan{0%{transform:translateY(0)}100%{transform:translateY(300px)}}
+.led{animation:led 2.4s ease-in-out infinite}
+@keyframes led{0%,100%{opacity:.85}50%{opacity:.55}}
+.off *{animation-play-state:paused!important}
+@media (max-width:900px){.hero-grid,.d-grid,.d-row,.role,.grid2{grid-template-columns:1fr}.arch{grid-template-columns:1fr 1fr}.ab:after{display:none}.grid3{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.grid3,.arch{grid-template-columns:1fr}.nav a.back span{display:none}.lead{font-size:17px}}
+
+.hero h1{font-weight:600;letter-spacing:-.015em;max-width:14ch}
+h2{font-weight:600;letter-spacing:-.01em}
+.hero h1 em{text-shadow:0 0 28px rgba(226,192,102,.35)}
+html[data-theme="light"] .hero h1 em{text-shadow:none}
+.hero .stat{background:color-mix(in srgb,var(--panel) 92%,transparent)}
+.hero .meta{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--fg-3);margin-top:18px;max-width:640px}
+@media (max-width:760px){.hero{min-height:0;padding-top:300px}.hero .scene{height:360px;bottom:auto}.hero:after{background:linear-gradient(180deg,rgba(7,10,18,0) 0,rgba(7,10,18,0) 200px,var(--bg) 350px)}html[data-theme="light"] .hero:after{background:linear-gradient(180deg,rgba(246,245,241,0) 0,rgba(246,245,241,0) 200px,var(--bg) 350px)}}
+
+html[data-theme="light"] .hero:after{background:linear-gradient(90deg,rgba(246,245,241,.96) 0%,rgba(246,245,241,.86) 45%,rgba(246,245,241,0) 72%),linear-gradient(0deg,var(--bg) 0%,rgba(246,245,241,0) 30%)}
+@media (max-width:760px){html[data-theme="light"] .hero:after{background:linear-gradient(180deg,rgba(246,245,241,0) 0,rgba(246,245,241,0) 200px,var(--bg) 350px)}}
+
+.scene .d-only,.scene .n-only{transition:opacity .9s ease}
+.scene.dyn{will-change:transform;contain:strict}
+.scene .d-only{opacity:0}.scene .n-only{opacity:1}
+html[data-theme="light"] .scene .d-only{opacity:1}
+html[data-theme="light"] .scene .n-only{opacity:0}
+.rb-win{fill:#0b1222;stroke:#1a2236;stroke-width:2}.rb-mull{stroke:#151c2d}
+.rb-tank{fill:url(#rbSteel);stroke:#3a4152;stroke-width:1.5}.rb-tank-shine{stroke:#8b93a7;stroke-width:3;opacity:.35;fill:none}
+.rb-ring{fill:#3a4152}.rb-gauge{fill:#0b0e15;stroke:#e2c066;stroke-width:2}
+.rb-metal,.rb-metal rect{fill:#222734}.rb-mach{fill:#1a1e29;stroke:#3a4152;stroke-width:1.5}.rb-mach2{fill:#2c3242}
+.rb-panel{fill:#0d1018;stroke:#2c3242}.rb-scr{fill:#e2c066;opacity:.8}
+.rb-andon{fill:#0f121a;stroke:#2c3242}.rb-off{fill:#2a2e38}
+.rb-belt{fill:#1a1e29;stroke:#2c3242}.rb-roll{fill:#262b38;stroke:#363c4d}
+.rb-bline{stroke:#3a4152;stroke-width:3;stroke-dasharray:16 10;animation:rbBelt 12s steps(216,end) infinite}
+.rb-glass{fill:#6b3a10;stroke:#8a5420;stroke-width:1}.rb-label{fill:#efe8d6}.rb-band{fill:#e2c066}
+.rb-shine{stroke:#ffd9a0;stroke-width:2.5;opacity:.35;fill:none}.rb-cap{fill:#e2c066}
+.rb-floor{fill:#08090d}
+.rb-bframe{fill:rgba(10,12,18,.86);stroke:#e2c066;stroke-opacity:.45}
+.rb-btx{font:700 9.5px Inter,system-ui,sans-serif;letter-spacing:.14em;fill:#e2c066}
+.rb-pb{fill:#4a4f60}.rb-pb.top{fill:#e2c066}
+.rb-cum{fill:none;stroke:#f1eee8;stroke-width:1.8}.rb-dot{fill:#f1eee8}
+.rb-80{stroke:#e2c066;stroke-dasharray:4 3;stroke-width:1.2;opacity:.8}
+.rb-card{fill:rgba(10,12,18,.9);stroke:#ff6b5e;stroke-opacity:.6}
+.rb-t1{font:800 11px Inter,system-ui,sans-serif;letter-spacing:.1em;fill:#ff8a7e}
+.rb-t2{font:600 11px ui-monospace,Menlo,monospace;fill:#e2c066}
+.rb-lr2{fill:#ff6b5e}
+/* 12 s cycle: run 7.2 s, stop 2.4 s (capper), run again */
+.rb-run{animation:rbRun 12s steps(216,end) infinite}
+.rb-head{animation:rbHead 12s steps(18,end) infinite}
+.rb-lg{fill:#4fd89b;animation:rbG 12s steps(1) infinite}
+.rb-lr{fill:#ff5a4e;opacity:.15;animation:rbR 12s linear infinite}
+.rb-halo{opacity:0;animation:rbHalo 12s linear infinite}
+.rb-stop{opacity:0;animation:rbStop 12s ease infinite}
+.rb-pb.top{animation:rbTop 12s ease infinite;transform-box:fill-box;transform-origin:50% 100%}
+.rb-beam{animation:rbBeam 7s steps(40,end) infinite}
+@keyframes rbBelt{0%{stroke-dashoffset:0}60%{stroke-dashoffset:-312}80%{stroke-dashoffset:-312}100%{stroke-dashoffset:-416}}
+@keyframes rbG{0%{opacity:1}60%{opacity:.15}80%{opacity:1}}
+@keyframes rbR{0%,59%{opacity:.15}60%,64%,68%,72%,76%{opacity:1}62%,66%,70%,74%,78%{opacity:.35}80%,100%{opacity:.15}}
+@keyframes rbHalo{0%,59%{opacity:0}62%,76%{opacity:1}80%,100%{opacity:0}}
+@keyframes rbStop{0%,58%{opacity:0;transform:translate(930px,156px)}62%,78%{opacity:1;transform:translate(930px,150px)}86%,100%{opacity:0;transform:translate(880px,60px)}}
+@keyframes rbTop{0%,80%{transform:scaleY(1)}86%{transform:scaleY(1.12)}94%,100%{transform:scaleY(1)}}
+@keyframes rbBeam{50%{opacity:.18}}
+/* day */
+html[data-theme="light"] .scene stop[stop-color="#07080d"]{stop-color:#ece9e1}
+html[data-theme="light"] .scene stop[stop-color="#11121a"]{stop-color:#e1ddd2}
+html[data-theme="light"] .scene stop[stop-color="#0a0b10"]{stop-color:#d6d1c4}
+html[data-theme="light"] .scene stop[stop-color="#2a2f3c"]{stop-color:#9aa1ae}
+html[data-theme="light"] .scene stop[stop-color="#4a5163"]{stop-color:#e7eaf0}
+html[data-theme="light"] .scene stop[stop-color="#2c3140"]{stop-color:#a9b0bd}
+html[data-theme="light"] .scene stop[stop-color="#1b1f2a"]{stop-color:#7d8492}
+html[data-theme="light"] .scene .rb-glow{opacity:.5}
+html[data-theme="light"] .scene .rb-win{fill:#cfd6df;stroke:#aab3bf}
+html[data-theme="light"] .scene .rb-mull{stroke:#8f98a5}
+html[data-theme="light"] .scene .rb-tank{stroke:#7d8492}
+html[data-theme="light"] .scene .rb-ring{fill:#7d8492}
+html[data-theme="light"] .scene .rb-metal,html[data-theme="light"] .scene .rb-metal rect{fill:#6f7684}
+html[data-theme="light"] .scene .rb-mach{fill:#5a6170;stroke:#454b58}
+html[data-theme="light"] .scene .rb-mach2{fill:#454b58}
+html[data-theme="light"] .scene .rb-belt{fill:#5a6170;stroke:#454b58}
+html[data-theme="light"] .scene .rb-roll{fill:#454b58;stroke:#3a404c}
+html[data-theme="light"] .scene .rb-bline{stroke:#2f3440}
+html[data-theme="light"] .scene .rb-floor{fill:#c9c3b4}
+html[data-theme="light"] .scene .rb-glass{fill:#7a4312}
+html[data-theme="light"] .scene .rb-bframe{fill:rgba(255,255,255,.95);stroke:#866a14}
+html[data-theme="light"] .scene .rb-btx{fill:#866a14}
+html[data-theme="light"] .scene .rb-pb{fill:#c9c3b4}html[data-theme="light"] .scene .rb-pb.top,html[data-theme="light"] .scene .rb-cap,html[data-theme="light"] .scene .rb-band{fill:#b8922a}
+html[data-theme="light"] .scene .rb-cum{stroke:#15171e}html[data-theme="light"] .scene .rb-dot{fill:#15171e}
+html[data-theme="light"] .scene .rb-80{stroke:#866a14}
+html[data-theme="light"] .scene .rb-card{fill:rgba(255,255,255,.96)}
+html[data-theme="light"] .scene .rb-t1{fill:#c2331f}html[data-theme="light"] .scene .rb-t2{fill:#866a14}
+@keyframes rbRun{0%{transform:translateX(0)}60%{transform:translateX(360px)}80%{transform:translateX(360px)}100%{transform:translateX(480px)}}
+@keyframes rbHead{0%{transform:translateY(0px)}5%{transform:translateY(20px)}10%{transform:translateY(0px)}15%{transform:translateY(20px)}20%{transform:translateY(0px)}25%{transform:translateY(20px)}30%{transform:translateY(0px)}35%{transform:translateY(20px)}40%{transform:translateY(0px)}45%{transform:translateY(20px)}50%{transform:translateY(0px)}55%{transform:translateY(20px)}60%{transform:translateY(0px)}80%{transform:translateY(0px)}85%{transform:translateY(20px)}90%{transform:translateY(0px)}95%{transform:translateY(20px)}100%{transform:translateY(0px)}}
+
+/* ===== Rrëy components ===== */
+.cap{font-size:12.5px;color:var(--fg-3);margin-top:8px}
+.rb-flow{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:f}
+.rb-flow li{position:relative;padding:14px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-weight:600;font-size:14.5px;display:flex;gap:10px;align-items:center}
+.rb-flow li b{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber);font-family:var(--head);flex:none}
+.rb-flow li:not(:last-child):after{content:"";position:absolute;right:-8px;top:50%;width:6px;height:6px;border-top:2px solid var(--fg-3);border-right:2px solid var(--fg-3);transform:translateY(-50%) rotate(45deg)}
+.rb-tl{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:12px;position:relative}
+.rb-tl:before{content:"";position:absolute;left:66px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.rb-tl li{display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:start;position:relative}
+.rb-tl li:before{content:"";position:absolute;left:60px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--line-2)}
+.rb-tl li.me:before{background:var(--amber);border-color:var(--amber);box-shadow:0 0 0 5px color-mix(in srgb,var(--amber) 20%,transparent)}
+.rb-tl .d{font-family:var(--head);font-weight:600;font-size:15px;color:var(--fg-3);padding-top:2px}
+.rb-tl li.me .d{color:var(--amber)}
+.rb-tl li>div{padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.rb-tl li.me>div{border-color:color-mix(in srgb,var(--amber) 50%,var(--line))}
+.rb-tl p{margin:0;font-size:15px}
+.pn{padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);min-width:0}
+.rb-l{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+.rb-demo{display:grid;gap:14px;margin-top:22px}
+.rb-bar{display:grid;gap:12px}
+.rb-main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+.rb-two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+.rb-ctl{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.rb-ctl label{display:grid;gap:6px}
+.rb-ctl select{font:inherit;font-size:15px;padding:8px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--fg)}
+.rb-ctl .rb-act{margin:0 0 0 auto}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden}
+.seg button{font:600 13.5px var(--body);padding:8px 12px;border:0;background:transparent;color:var(--fg-2);cursor:pointer}
+.seg button.on{background:var(--amber);color:#1a1404}
+.rb-pipe{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.rb-pipe li{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--fg-3);padding:5px 10px 5px 5px;border-radius:999px;border:1px solid var(--line);transition:color .3s,background .3s,border-color .3s}
+.rb-pipe li i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--body);font-style:normal;background:var(--panel-2);color:var(--fg-3);flex:none;transition:background .3s,color .3s}
+.rb-pipe li.done{color:var(--fg-2);border-color:color-mix(in srgb,var(--amber) 40%,var(--line))}.rb-pipe li.done i{background:var(--amber);color:#1a1404}
+.rb-pipe li.now{background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--fg);border-color:var(--amber)}.rb-pipe li.now i{background:var(--amber);color:#1a1404;animation:rbPing .5s ease-in-out infinite alternate}
+@keyframes rbPing{to{transform:scale(1.15)}}
+.rb-hint{font-size:12.5px;color:var(--fg-3)}
+.rb-sheet{width:100%;border-collapse:collapse;font:12px ui-monospace,Menlo,monospace;margin-top:8px}
+.rb-sheet td,.rb-sheet th{padding:5px 6px;border:1px solid var(--line);text-align:left;color:var(--fg-2);white-space:nowrap}
+.rb-sheet th{color:var(--fg);font-weight:700;background:var(--panel-2)}
+.rb-sheet tr.ttl td{color:var(--fg-3);font-style:italic;border-color:transparent;background:transparent}
+.rb-sheet td.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--fg)}
+.rb-sheet td.fx{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--fg)}
+.rb-sheet tr.hdr th{box-shadow:inset 0 0 0 2px var(--amber)}
+.rb-sheet tr.newrow td{color:var(--amber)}
+.rb-sheet .rn{color:var(--fg-3);background:transparent;border-color:transparent;text-align:right;padding-right:4px}
+.rb-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{font:600 14px var(--body);padding:9px 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--fg);cursor:pointer}
+.btn:hover{border-color:var(--amber)}
+.btn.go{background:var(--amber);color:#1a1404;border-color:var(--amber)}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn:focus-visible,.seg button:focus-visible,.rb-ctl select:focus-visible,.rb-pc:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.rb-note{min-height:0;font-size:14px;color:var(--fg-2);margin:10px 0 0}
+.rb-note b{color:var(--amber)}
+.rb-ph{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.rb-kpi{font-size:13.5px;color:var(--fg-2)}.rb-kpi b{color:var(--fg)}
+#rb-par{width:100%;height:auto;display:block}
+#rb-par .bar{transition:height .5s ease,y .5s ease,fill .3s}
+#rb-par .ax{stroke:var(--line-2)}
+#rb-par .tx{font:500 11px var(--body);fill:var(--fg-2)}
+#rb-par .tk{font:500 10px var(--body);fill:var(--fg-3)}
+#rb-par .cum{fill:none;stroke:var(--fg);stroke-width:2}
+#rb-par .cd{fill:var(--fg)}
+#rb-par .l80{stroke:var(--amber);stroke-dasharray:5 4}
+#rb-par .vf{fill:var(--amber)}#rb-par .tr{fill:var(--line-2)}
+#rb-par .nw{fill:none;stroke:var(--amber);stroke-width:2;stroke-dasharray:3 3}
+.rb-cap{font-size:13.5px;color:var(--fg-2);margin:6px 0 0}
+.rb-cap b{color:var(--amber)}
+.rb-wk{display:grid;gap:6px;margin-top:10px}
+.rb-wk div{display:grid;grid-template-columns:150px 1fr 30px;gap:8px;align-items:center;font-size:12.5px;color:var(--fg-2)}
+.rb-wk i{display:block;height:10px;border-radius:5px;background:var(--amber);transition:width .5s ease}
+.rb-wk span:last-child{text-align:right;font-family:ui-monospace,Menlo,monospace}
+.rb-6m{display:grid;gap:7px;margin-top:10px}
+.rb-6m div{display:grid;grid-template-columns:86px 1fr 38px;gap:8px;align-items:center;font-size:12.5px;color:var(--fg-2)}
+.rb-6m i{display:block;height:10px;border-radius:5px;background:var(--fg-3);transition:width .5s ease}
+.rb-6m div.rb-top i{background:var(--amber)}
+.rb-6m span:last-child{text-align:right;font-family:ui-monospace,Menlo,monospace}
+.rb-disc{font-size:13px;color:var(--fg-3);margin-top:12px}
+.rb-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.rb-chips .tag{font-size:14.5px;padding:8px 14px}
+.rb-learn{display:grid;gap:12px;margin-top:10px}
+.rb-trk{margin-top:20px}
+.rb-week{font-family:var(--head);font-weight:600;color:var(--amber)}
+.rb-tscroll{overflow-x:auto}
+.rb-tt{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+.rb-tt th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+.rb-tt td{padding:10px 8px;border-bottom:1px solid var(--line);color:var(--fg-2);vertical-align:middle}
+.rb-tt td:first-child{color:var(--fg);font-weight:600}
+.rb-pg{display:flex;gap:4px}
+.rb-pc{width:38px;padding:5px 0;border-radius:7px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--fg-2);font:600 12px var(--body);cursor:pointer}
+.rb-pc.on{background:var(--amber);border-color:var(--amber);color:#1a1404}
+.rb-st{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid}
+.rb-st i{width:8px;height:8px;border-radius:50%}
+.rb-st.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}.rb-st.ok i{background:var(--ok)}
+.rb-st.risk{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 50%,transparent)}.rb-st.risk i{background:var(--amber)}
+.rb-st.late{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 50%,transparent)}.rb-st.late i{background:var(--bad)}
+.rb-st.done{color:var(--fg);border-color:var(--line-2)}.rb-st.done i{background:var(--fg)}
+@media (max-width:900px){.rb-main,.rb-two{grid-template-columns:1fr}.rb-ctl .rb-act{margin:0}.rb-flow{grid-template-columns:1fr 1fr}.rb-flow li:after{display:none}}
+@media (max-width:560px){.rb-flow{grid-template-columns:1fr}.rb-tl:before,.rb-tl li:before{display:none}.rb-tl li{grid-template-columns:1fr;gap:6px}.rb-wk div{grid-template-columns:140px 1fr 28px;font-size:12px}}
+
+/* scroll performance */
+.rv{opacity:0;transform:none;transition:opacity .3s ease}
+.rv.in{opacity:1}
+.scene{contain:strict}
+</style>
+</head>
+<body>
+<a class="back-home" href="../" aria-label="Back to portfolio home"><span aria-hidden="true">←</span> <span data-en="Portfolio" data-es="Portafolio">Portfolio</span></a>
+<div class="tr"><div class="idx" id="idx"><button class="idx-b" id="idx-b" type="button" aria-expanded="false" aria-controls="idx-p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg><span data-en="Index" data-es="Índice">Index</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><nav class="idx-p" id="idx-p" aria-label="Index"><div class="il" data-en="Index" data-es="Índice">Index</div></nav></div><button class="thm" id="thm" type="button" aria-label="Switch to light mode"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button><button class="lng" id="lng" type="button" aria-label="Cambiar a español"><span data-l="en">EN</span><span data-l="es">ES</span></button></div>
+
+<main>
+<!-- HERO -->
+<header class="hero">
+<svg class="scene" viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+<defs>
+ <linearGradient id="rbBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07080d"/><stop offset=".75" stop-color="#11121a"/><stop offset="1" stop-color="#0a0b10"/></linearGradient>
+ <linearGradient id="rbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb2e6"/><stop offset="1" stop-color="#d9eefb"/></linearGradient>
+ <linearGradient id="rbSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2f3c"/><stop offset=".35" stop-color="#4a5163"/><stop offset=".6" stop-color="#2c3140"/><stop offset="1" stop-color="#1b1f2a"/></linearGradient>
+ <radialGradient id="rbGold" cx="860" cy="250" r="380" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e2c066" stop-opacity=".18"/><stop offset="1" stop-color="#e2c066" stop-opacity="0"/></radialGradient>
+ <radialGradient id="rbLamp" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".22"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="560" fill="url(#rbBg)"/>
+<g class="n-only"><circle cx="926" cy="286" r="1.2" fill="#d9e0f2" opacity="0.35"/><circle cx="388" cy="94" r="1.2" fill="#d9e0f2" opacity="0.43"/><circle cx="381" cy="48" r="1.2" fill="#d9e0f2" opacity="0.29"/><circle cx="185" cy="275" r="0.6" fill="#d9e0f2" opacity="0.42"/><circle cx="811" cy="231" r="0.8" fill="#d9e0f2" opacity="0.43"/><circle cx="1082" cy="32" r="0.6" fill="#d9e0f2" opacity="0.17"/><circle cx="495" cy="307" r="0.6" fill="#d9e0f2" opacity="0.50"/><circle cx="668" cy="225" r="0.8" fill="#d9e0f2" opacity="0.38"/><circle cx="602" cy="255" r="0.6" fill="#d9e0f2" opacity="0.45"/><circle cx="936" cy="142" r="1.2" fill="#d9e0f2" opacity="0.60"/><circle cx="170" cy="130" r="1" fill="#d9e0f2" opacity="0.49"/><circle cx="1050" cy="147" r="0.6" fill="#d9e0f2" opacity="0.18"/><circle cx="221" cy="205" r="0.6" fill="#d9e0f2" opacity="0.53"/><circle cx="791" cy="34" r="0.6" fill="#d9e0f2" opacity="0.53"/><circle cx="1" cy="109" r="0.8" fill="#d9e0f2" opacity="0.57"/><circle cx="107" cy="240" r="1.2" fill="#d9e0f2" opacity="0.59"/><circle cx="813" cy="214" r="0.6" fill="#d9e0f2" opacity="0.40"/><circle cx="406" cy="138" r="1" fill="#d9e0f2" opacity="0.19"/><circle cx="681" cy="7" r="1.2" fill="#d9e0f2" opacity="0.49"/><circle cx="241" cy="68" r="0.8" fill="#d9e0f2" opacity="0.47"/><circle cx="22" cy="30" r="1.2" fill="#d9e0f2" opacity="0.51"/><circle cx="363" cy="286" r="0.8" fill="#d9e0f2" opacity="0.35"/><circle cx="390" cy="67" r="1.2" fill="#d9e0f2" opacity="0.44"/><circle cx="238" cy="202" r="1.2" fill="#d9e0f2" opacity="0.60"/><circle cx="0" cy="138" r="1" fill="#d9e0f2" opacity="0.60"/><circle cx="40" cy="107" r="0.8" fill="#d9e0f2" opacity="0.33"/><circle cx="1181" cy="51" r="0.6" fill="#d9e0f2" opacity="0.60"/><circle cx="436" cy="226" r="1" fill="#d9e0f2" opacity="0.15"/><circle cx="673" cy="151" r="1.2" fill="#d9e0f2" opacity="0.18"/><circle cx="184" cy="106" r="0.8" fill="#d9e0f2" opacity="0.16"/><circle cx="755" cy="190" r="1.2" fill="#d9e0f2" opacity="0.21"/><circle cx="990" cy="294" r="0.8" fill="#d9e0f2" opacity="0.54"/><circle cx="374" cy="321" r="0.8" fill="#d9e0f2" opacity="0.29"/><circle cx="467" cy="312" r="0.8" fill="#d9e0f2" opacity="0.48"/><circle cx="324" cy="322" r="0.8" fill="#d9e0f2" opacity="0.46"/><circle cx="795" cy="247" r="0.6" fill="#d9e0f2" opacity="0.34"/><circle cx="212" cy="55" r="0.6" fill="#d9e0f2" opacity="0.38"/><circle cx="522" cy="122" r="1.2" fill="#d9e0f2" opacity="0.27"/><circle cx="1005" cy="150" r="0.8" fill="#d9e0f2" opacity="0.57"/><circle cx="140" cy="64" r="0.8" fill="#d9e0f2" opacity="0.37"/><circle cx="151" cy="143" r="0.8" fill="#d9e0f2" opacity="0.56"/><circle cx="417" cy="8" r="0.6" fill="#d9e0f2" opacity="0.27"/></g>
+<path class="rb-win" d="M470 300 V110 Q470 50 525 50 Q580 50 580 110 V300 Z"/><path class="d-only" d="M470 300 V110 Q470 50 525 50 Q580 50 580 110 V300 Z" fill="url(#rbSky)"/><path class="rb-mull" d="M525 52 V300 M470 175 H580" stroke-width="4" fill="none"/><path class="rb-win" d="M650 300 V110 Q650 50 705 50 Q760 50 760 110 V300 Z"/><path class="d-only" d="M650 300 V110 Q650 50 705 50 Q760 50 760 110 V300 Z" fill="url(#rbSky)"/><path class="rb-mull" d="M705 52 V300 M650 175 H760" stroke-width="4" fill="none"/>
+<rect width="1200" height="560" fill="url(#rbGold)" class="rb-glow"/>
+<g class="rb-board"><rect x="764" y="22" width="180" height="150" rx="10" class="rb-bframe"/>
+ <text x="778" y="40" class="rb-btx" data-en="PARETO · WEEK" data-es="PARETO · SEMANA">PARETO · WEEK</text>
+ <line x1="776" y1="66.4" x2="936" y2="66.4" class="rb-80"/>
+ <rect class="rb-pb" x="806" y="86" width="18" height="70" rx="2"/><rect class="rb-pb" x="832" y="106" width="18" height="50" rx="2"/><rect class="rb-pb" x="858" y="122" width="18" height="34" rx="2"/><rect class="rb-pb" x="884" y="134" width="18" height="22" rx="2"/><rect class="rb-pb" x="910" y="142" width="18" height="14" rx="2"/><polyline points="789,118.4 815,91.0 841,71.4 867,58.1 893,49.5 919,44.0" class="rb-cum"/><circle cx="789" cy="118.4" r="2.6" class="rb-dot"/><circle cx="815" cy="91.0" r="2.6" class="rb-dot"/><circle cx="841" cy="71.4" r="2.6" class="rb-dot"/><circle cx="867" cy="58.1" r="2.6" class="rb-dot"/><circle cx="893" cy="49.5" r="2.6" class="rb-dot"/><circle cx="919" cy="44.0" r="2.6" class="rb-dot"/>
+</g>
+<g transform="translate(960 0)"><path class="rb-tank" d="M0 150 Q0 96 55 92 Q110 96 110 150 V372 Q110 392 90 396 H20 Q0 392 0 372 Z"/><path class="rb-tank-shine" d="M18 140 V370"/><rect class="rb-ring" x="0" y="200" width="110" height="4"/><rect class="rb-ring" x="0" y="320" width="110" height="4"/><rect class="rb-metal" x="12" y="396" width="8" height="40"/><rect class="rb-metal" x="90" y="396" width="8" height="40"/><circle class="rb-gauge" cx="55" cy="250" r="9"/></g><g transform="translate(1085 0)"><path class="rb-tank" d="M0 150 Q0 96 55 92 Q110 96 110 150 V372 Q110 392 90 396 H20 Q0 392 0 372 Z"/><path class="rb-tank-shine" d="M18 140 V370"/><rect class="rb-ring" x="0" y="200" width="110" height="4"/><rect class="rb-ring" x="0" y="320" width="110" height="4"/><rect class="rb-metal" x="12" y="396" width="8" height="40"/><rect class="rb-metal" x="90" y="396" width="8" height="40"/><circle class="rb-gauge" cx="55" cy="250" r="9"/></g>
+<g class="n-only"><polygon points="840,0 880,0 980,440 740,440" fill="url(#rbLamp)"/></g>
+<g class="rb-capper">
+ <rect x="812" y="236" width="96" height="70" rx="8" class="rb-mach"/>
+ <rect x="826" y="250" width="68" height="20" rx="4" class="rb-panel"/>
+ <rect x="832" y="256" width="22" height="8" rx="2" class="rb-scr"/>
+ <rect x="852" y="306" width="16" height="18" class="rb-metal"/>
+ <rect x="812" y="306" width="10" height="134" class="rb-metal"/><rect x="898" y="306" width="10" height="134" class="rb-metal"/>
+ <rect x="893" y="186" width="18" height="52" rx="5" class="rb-andon"/><circle cx="902" cy="212" r="6" class="rb-off"/>
+</g>
+<rect x="520" y="440" width="680" height="16" rx="3" class="rb-belt"/>
+<circle cx="532" cy="448" r="5" class="rb-roll"/><circle cx="558" cy="448" r="5" class="rb-roll"/><circle cx="584" cy="448" r="5" class="rb-roll"/><circle cx="610" cy="448" r="5" class="rb-roll"/><circle cx="636" cy="448" r="5" class="rb-roll"/><circle cx="662" cy="448" r="5" class="rb-roll"/><circle cx="688" cy="448" r="5" class="rb-roll"/><circle cx="714" cy="448" r="5" class="rb-roll"/><circle cx="740" cy="448" r="5" class="rb-roll"/><circle cx="766" cy="448" r="5" class="rb-roll"/><circle cx="792" cy="448" r="5" class="rb-roll"/><circle cx="818" cy="448" r="5" class="rb-roll"/><circle cx="844" cy="448" r="5" class="rb-roll"/><circle cx="870" cy="448" r="5" class="rb-roll"/><circle cx="896" cy="448" r="5" class="rb-roll"/><circle cx="922" cy="448" r="5" class="rb-roll"/><circle cx="948" cy="448" r="5" class="rb-roll"/><circle cx="974" cy="448" r="5" class="rb-roll"/><circle cx="1000" cy="448" r="5" class="rb-roll"/><circle cx="1026" cy="448" r="5" class="rb-roll"/><circle cx="1052" cy="448" r="5" class="rb-roll"/><circle cx="1078" cy="448" r="5" class="rb-roll"/><circle cx="1104" cy="448" r="5" class="rb-roll"/><circle cx="1130" cy="448" r="5" class="rb-roll"/><circle cx="1156" cy="448" r="5" class="rb-roll"/><circle cx="1182" cy="448" r="5" class="rb-roll"/>
+<g class="rb-metal"><rect x="560" y="456" width="10" height="104"/><rect x="700" y="456" width="10" height="104"/><rect x="980" y="456" width="10" height="104"/></g>
+<rect y="520" width="1200" height="40" class="rb-floor"/>
+</svg>
+<svg class="scene dyn" viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+<defs>
+ <radialGradient id="rbRed" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff5a4e" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a4e" stop-opacity="0"/></radialGradient>
+ <clipPath id="rbBotClip"><rect x="522" y="300" width="700" height="160"/></clipPath>
+ <clipPath id="rbCapClip"><rect x="851" y="300" width="400" height="80"/></clipPath>
+</defs>
+<polygon class="d-only rb-beam" points="470,300 580,300 720,560 530,560" fill="#fff4d6" opacity=".32"/><polygon class="d-only rb-beam" points="650,300 760,300 900,560 710,560" fill="#fff4d6" opacity=".32"/>
+<rect class="rb-pb top" x="780" y="60" width="18" height="96" rx="2"/>
+<g class="rb-head"><rect x="846" y="318" width="28" height="14" rx="3" class="rb-mach2"/><rect x="853" y="330" width="14" height="6" class="rb-metal"/></g>
+<circle cx="902" cy="198" r="6" class="rb-lr"/><circle cx="902" cy="226" r="6" class="rb-lg"/>
+<circle cx="902" cy="198" r="34" fill="url(#rbRed)" class="rb-halo"/>
+<line x1="520" y1="440" x2="1200" y2="440" class="rb-bline"/>
+<g clip-path="url(#rbBotClip)"><g class="rb-run"><g transform="translate(1190 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(1130 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(1070 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(1010 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(950 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(890 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(830 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(770 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(710 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(650 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(590 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(530 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(470 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(410 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(350 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(290 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(230 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(170 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(110 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g><g transform="translate(50 0)"><path class="rb-glass" d="M-15 440 V392 Q-15 378 -8 370 L-5 362 V346 H5 V362 L8 370 Q15 378 15 392 V440 Z"/><rect class="rb-label" x="-15" y="398" width="30" height="24"/><rect class="rb-band" x="-15" y="404" width="30" height="4"/><path class="rb-shine" d="M-10 396 V432"/></g></g></g>
+<g clip-path="url(#rbCapClip)"><g class="rb-run"><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(1190 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(1130 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(1070 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(1010 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(950 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(890 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(830 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(770 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(710 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(650 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(590 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(530 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(470 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(410 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(350 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(290 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(230 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(170 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(110 0)"/><rect class="rb-cap" x="-7" y="341" width="14" height="7" rx="2" transform="translate(50 0)"/></g></g>
+<g class="rb-stop" transform="translate(930 150)"><rect width="168" height="54" rx="9" class="rb-card"/>
+ <circle cx="16" cy="18" r="5" class="rb-lr2"/><text x="28" y="22" class="rb-t1" data-en="STOP · CAPPER" data-es="PARO · TAPONADORA">STOP · CAPPER</text>
+ <text x="14" y="42" class="rb-t2" data-en="logged → Pareto" data-es="registrado → Pareto">logged → Pareto</text></g>
+</svg>
+  <div class="wrap">
+    <div class="k" data-en="Industry project · Cervecería Rrëy · Aug – Sep 2026" data-es="Proyecto con empresa · Cervecería Rrëy · ago – sep 2026">Industry project · Cervecería Rrëy · Aug – Sep 2026</div>
+    <h1 data-en="Turning a stoppage log into &lt;em&gt;decisions.&lt;/em&gt;" data-es="Convertir un registro de paros en &lt;em&gt;decisiones.&lt;/em&gt;">Turning a stoppage log into <em>decisions.</em></h1>
+    <p class="lead" data-en="With Cervecería Rrëy, an independent craft brewery from Monterrey, our team studied the glass bottling line and proposed a continuous-improvement tracking system. My part was the Python code that turns the raw stoppage log into weekly and monthly Paretos on its own, and the data analysis behind our diagnosis." data-es="Con Cervecería Rrëy, una cervecería artesanal independiente de Monterrey, nuestro equipo estudió la línea de embotellado en vidrio y propuso un sistema de seguimiento de mejora continua. Mi parte fue el código en Python que convierte el registro de paros en Paretos semanales y mensuales por sí solo, y el análisis de datos detrás de nuestro diagnóstico.">With Cervecería Rrëy, an independent craft brewery from Monterrey, our team studied the glass bottling line and proposed a continuous-improvement tracking system. My part was the Python code that turns the raw stoppage log into weekly and monthly Paretos on its own, and the data analysis behind our diagnosis.</p>
+    <div class="meta"><span>José Rodrigo Ramos García</span><span data-en="Industrial &amp;amp; Systems Engineering" data-es="Ingeniería Industrial y de Sistemas">Industrial &amp; Systems Engineering</span><span data-en="Organizational Competitiveness Evaluation" data-es="Evaluación de la Competitividad Organizacional">Organizational Competitiveness Evaluation</span><span data-en="Team of 5" data-es="Equipo de 5">Team of 5</span></div>
+    <div class="stats">
+      <div class="stat lit"><b>1 click</b><span data-en="from spreadsheet to full report" data-es="de la hoja de cálculo al reporte completo">from spreadsheet to full report</span></div>
+      <div class="stat"><b>2</b><span data-en="Paretos per week: count and downtime" data-es="Paretos por semana: frecuencia y tiempo">Paretos per week: count and downtime</span></div>
+      <div class="stat"><b>0</b><span data-en="code changes for new failures or months" data-es="cambios al código con fallas o meses nuevos">code changes for new failures or months</span></div>
+      <div class="stat"><b>$0</b><span data-en="investment in the proposal" data-es="de inversión en la propuesta">investment in the proposal</span></div>
+    </div>
+  </div>
+</header>
+<main>
+<!-- CONTEXT -->
+<section id="context"><div class="wrap">
+  <div class="k" data-en="01 · The company" data-es="01 · La empresa">01 · The company</div>
+  <h2 data-en="A craft brewery that competes on &lt;em&gt;identity&lt;/em&gt;, not on price." data-es="Una cervecería artesanal que compite por &lt;em&gt;identidad&lt;/em&gt;, no por precio.">A craft brewery that competes on <em>identity</em>, not on price.</h2>
+  <p class="lead" data-en="Cervecería Rrëy is an independent craft brewery born in Monterrey. The Mexican beer market is dominated by two large groups, so Rrëy cannot win on cost. It wins on quality, variety and a proud local identity. Our first deliverable mapped that position with a market analysis, PESTLE, Porter&#x27;s five forces and a system map." data-es="Cervecería Rrëy es una cervecería artesanal independiente nacida en Monterrey. El mercado mexicano de cerveza lo dominan dos grandes grupos, así que Rrëy no puede ganar por costo. Gana por calidad, variedad y una identidad local con orgullo. Nuestro primer entregable mapeó esa posición con análisis de mercado, PESTLE, las cinco fuerzas de Porter y un mapa sistémico.">Cervecería Rrëy is an independent craft brewery born in Monterrey. The Mexican beer market is dominated by two large groups, so Rrëy cannot win on cost. It wins on quality, variety and a proud local identity. Our first deliverable mapped that position with a market analysis, PESTLE, Porter's five forces and a system map.</p>
+  <div class="grid3">
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3 data-en="A concentrated market" data-es="Un mercado concentrado">A concentrated market</h3><p data-en="Two groups hold almost all the volume. An independent brand has to stand out instead of competing on scale." data-es="Dos grupos tienen casi todo el volumen. Una marca independiente tiene que destacar en lugar de competir por escala.">Two groups hold almost all the volume. An independent brand has to stand out instead of competing on scale.</p></div>
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4z"/></svg></div><h3 data-en="Differentiation strategy" data-es="Estrategia de diferenciación">Differentiation strategy</h3><p data-en="Quality, a wide range of styles and a strong regional identity create value for people who care about what they drink." data-es="Calidad, una amplia variedad de estilos y una identidad regional fuerte crean valor para quien cuida lo que bebe.">Quality, a wide range of styles and a strong regional identity create value for people who care about what they drink.</p></div>
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="14" width="18" height="4" rx="1"/><path d="M7 14V8h3v6M14 14V6h3v8"/></svg></div><h3 data-en="Our focus: bottling" data-es="Nuestro enfoque: embotellado">Our focus: bottling</h3><p data-en="The glass bottling line is the last step before the product ships. Every minute it stops is product that does not reach the shelf." data-es="La línea de embotellado en vidrio es el último paso antes de que el producto salga. Cada minuto que se detiene es producto que no llega al anaquel.">The glass bottling line is the last step before the product ships. Every minute it stops is product that does not reach the shelf.</p></div>
+  </div>
+</div></section>
+<!-- CHALLENGE -->
+<section id="challenge"><div class="wrap">
+  <div class="k" data-en="02 · The challenge" data-es="02 · El reto">02 · The challenge</div>
+  <h2 data-en="Recording stoppages is not the same as &lt;em&gt;managing&lt;/em&gt; them." data-es="Registrar paros no es lo mismo que &lt;em&gt;gestionarlos.&lt;/em&gt;">Recording stoppages is not the same as <em>managing</em> them.</h2>
+  <p class="lead" data-en="A bottling line stops for many small reasons: a jam, an adjustment, a format change, a missing material. Each stop is short, but together they decide how much the line really produces. Logging them is the first step. The hard part is turning that log into priorities, owners and follow-up." data-es="Una línea de embotellado se detiene por muchas razones pequeñas: un atasco, un ajuste, un cambio de formato, un material que falta. Cada paro es corto, pero juntos deciden cuánto produce realmente la línea. Registrarlos es el primer paso. Lo difícil es convertir ese registro en prioridades, responsables y seguimiento.">A bottling line stops for many small reasons: a jam, an adjustment, a format change, a missing material. Each stop is short, but together they decide how much the line really produces. Logging them is the first step. The hard part is turning that log into priorities, owners and follow-up.</p>
+  <ol class="rb-flow rv"><li><b>1</b><span data-en="Rinse" data-es="Enjuague">Rinse</span></li><li><b>2</b><span data-en="Fill &amp;amp; cap" data-es="Llenado y tapado">Fill &amp; cap</span></li><li><b>3</b><span data-en="Wash &amp;amp; dry" data-es="Lavado y secado">Wash &amp; dry</span></li><li><b>4</b><span data-en="Label &amp;amp; code" data-es="Etiquetado y código">Label &amp; code</span></li><li><b>5</b><span data-en="Case &amp;amp; palletize" data-es="Encajado y paletizado">Case &amp; palletize</span></li></ol>
+  <p class="cap" data-en="The glass bottling process, step by step (simplified from our SIPOC). A stoppage at any step stops the whole line." data-es="El proceso de embotellado en vidrio, paso a paso (simplificado de nuestro SIPOC). Un paro en cualquier paso detiene toda la línea.">The glass bottling process, step by step (simplified from our SIPOC). A stoppage at any step stops the whole line.</p>
+  <div class="grid3" style="margin-top:22px">
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 9h6v6H9z"/></svg></div><h3 data-en="Many small causes" data-es="Muchas causas pequeñas">Many small causes</h3><p data-en="No single failure explains the lost time. It is spread across machines, methods and materials, so it has to be measured, not guessed." data-es="Ninguna falla sola explica el tiempo perdido. Se reparte entre máquinas, métodos y materiales, así que hay que medirlo, no adivinarlo.">No single failure explains the lost time. It is spread across machines, methods and materials, so it has to be measured, not guessed.</p></div>
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9h14M5 15h14"/><path d="M16 4l-8 16"/></svg></div><h3 data-en="Frequency ≠ impact" data-es="Frecuencia ≠ impacto">Frequency ≠ impact</h3><p data-en="The failure that happens most is not always the one that costs the most time. A useful analysis looks at both." data-es="La falla que más ocurre no siempre es la que más tiempo cuesta. Un buen análisis mira las dos cosas.">The failure that happens most is not always the one that costs the most time. A useful analysis looks at both.</p></div>
+    <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></div><h3 data-en="Data needs follow-up" data-es="Los datos necesitan seguimiento">Data needs follow-up</h3><p data-en="A log only helps if someone acts on it: an owner, a deadline and a status for each corrective action." data-es="Un registro solo sirve si alguien actúa: un responsable, una fecha y un estatus para cada acción correctiva.">A log only helps if someone acts on it: an owner, a deadline and a status for each corrective action.</p></div>
+  </div>
+</div></section>
+<!-- APPROACH -->
+<section id="approach"><div class="wrap">
+  <div class="k" data-en="03 · Approach" data-es="03 · Enfoque">03 · Approach</div>
+  <h2 data-en="Five weeks, four deliverables." data-es="Cinco semanas, cuatro entregables.">Five weeks, four deliverables.</h2>
+  <ol class="rb-tl"><li class="rv"><span class="d" data-en="Aug 21" data-es="21 ago">Aug 21</span><div><h3 data-en="Understand the company" data-es="Entender la empresa">Understand the company</h3><p data-en="Market analysis, PESTLE, Porter&#x27;s five forces, system map and competitive strategy." data-es="Análisis de mercado, PESTLE, cinco fuerzas de Porter, mapa sistémico y estrategia competitiva.">Market analysis, PESTLE, Porter's five forces, system map and competitive strategy.</p></div></li><li class="rv me"><span class="d" data-en="Sep 7" data-es="7 sep">Sep 7</span><div><h3 data-en="Map and measure the process" data-es="Mapear y medir el proceso">Map and measure the process</h3><p data-en="Plant visit, SIPOC, flowchart, 6M, Muda · Mura · Muri and the data analysis with my Python code." data-es="Visita a planta, SIPOC, diagrama de flujo, 6M, Muda · Mura · Muri y el análisis de datos con mi código en Python.">Plant visit, SIPOC, flowchart, 6M, Muda · Mura · Muri and the data analysis with my Python code.</p></div></li><li class="rv"><span class="d" data-en="Sep 9" data-es="9 sep">Sep 9</span><div><h3 data-en="Validate with the shop floor" data-es="Validar con la planta">Validate with the shop floor</h3><p data-en="Participatory session with Mentimeter to check our diagnosis and proposal with the people who run the line." data-es="Sesión participativa con Mentimeter para validar diagnóstico y propuesta con quienes operan la línea.">Participatory session with Mentimeter to check our diagnosis and proposal with the people who run the line.</p></div></li><li class="rv"><span class="d" data-en="Sep 12" data-es="12 sep">Sep 12</span><div><h3 data-en="Final proposal" data-es="Propuesta final">Final proposal</h3><p data-en="Continuous Improvement Tracking System: dashboard, action tracker and a weekly review meeting." data-es="Sistema de Seguimiento de Mejora Continua: tablero, rastreador de acciones y una junta semanal de revisión.">Continuous Improvement Tracking System: dashboard, action tracker and a weekly review meeting.</p></div></li></ol>
+  <h3 class="rb-th" data-en="Tools we used" data-es="Herramientas que usamos">Tools we used</h3>
+  <div class="rb-chips rv"><span class="tag" data-en="Market analysis" data-es="Análisis de mercado">Market analysis</span><span class="tag" data-en="PESTLE" data-es="PESTLE">PESTLE</span><span class="tag" data-en="Porter&#x27;s five forces" data-es="Cinco fuerzas de Porter">Porter's five forces</span><span class="tag" data-en="System map" data-es="Mapa sistémico">System map</span><span class="tag" data-en="SIPOC" data-es="SIPOC">SIPOC</span><span class="tag" data-en="Flowchart" data-es="Diagrama de flujo">Flowchart</span><span class="tag" data-en="6M" data-es="6M">6M</span><span class="tag" data-en="Muda · Mura · Muri" data-es="Muda · Mura · Muri">Muda · Mura · Muri</span><span class="tag" data-en="Pareto 80/20" data-es="Pareto 80/20">Pareto 80/20</span><span class="tag" data-en="Participatory session" data-es="Sesión participativa">Participatory session</span></div>
+</div></section>
+<!-- DEMO -->
+<section id="code"><div class="wrap">
+  <div class="k" data-en="04 · Interactive · My code" data-es="04 · Interactivo · Mi código">04 · Interactive · My code</div>
+  <h2 data-en="From a raw stoppage log to a Pareto, &lt;em&gt;in one click.&lt;/em&gt;" data-es="De un registro de paros a un Pareto, &lt;em&gt;en un clic.&lt;/em&gt;">From a raw stoppage log to a Pareto, <em>in one click.</em></h2>
+  <p class="lead" data-en="I wrote a Python program in Google Colab that takes the stoppage spreadsheet as it is and builds the whole report on its own: it finds the header row, cleans dates and durations, builds a Monday-to-Sunday calendar, and produces weekly and monthly Paretos by frequency and by downtime, a 6M breakdown and an Excel file with every table. New failure types or new months need no code changes. This demo runs the same logic in your browser on a synthetic log." data-es="Escribí un programa en Python en Google Colab que toma la hoja de paros tal como está y arma todo el reporte por sí solo: encuentra la fila de encabezados, limpia fechas y duraciones, arma un calendario de lunes a domingo y genera Paretos semanales y mensuales por frecuencia y por tiempo de paro, un desglose 6M y un Excel con todas las tablas. Las fallas o meses nuevos no requieren cambiar el código. Esta demo corre la misma lógica en tu navegador con un registro sintético.">I wrote a Python program in Google Colab that takes the stoppage spreadsheet as it is and builds the whole report on its own: it finds the header row, cleans dates and durations, builds a Monday-to-Sunday calendar, and produces weekly and monthly Paretos by frequency and by downtime, a 6M breakdown and an Excel file with every table. New failure types or new months need no code changes. This demo runs the same logic in your browser on a synthetic log.</p>
+  <div class="rb-demo" id="rb">
+    <div class="pn rb-bar">
+      <div class="rb-ctl">
+        <label><span class="rb-l" data-en="Month" data-es="Mes">Month</span><select id="rb-m"></select></label>
+        <div class="seg" role="group" aria-label="Metric"><button type="button" class="on" data-k="n" id="rb-kn"></button><button type="button" data-k="t" id="rb-kt"></button></div>
+        <div class="rb-act">
+          <button class="btn go" type="button" id="rb-run"></button>
+          <button class="btn" type="button" id="rb-new"></button>
+          <button class="btn" type="button" id="rb-csv"></button>
+        </div>
+      </div>
+      <ol class="rb-pipe" id="rb-pipe"><li><i>1</i><span data-en="Load Excel" data-es="Carga Excel">Load Excel</span></li><li><i>2</i><span data-en="Find header" data-es="Encuentra encabezados">Find header</span></li><li><i>3</i><span data-en="Clean data" data-es="Limpia datos">Clean data</span></li><li><i>4</i><span data-en="Mon–Sun weeks" data-es="Semanas lun–dom">Mon–Sun weeks</span></li><li><i>5</i><span data-en="Month &amp;amp; week" data-es="Mes y semana">Month &amp; week</span></li><li><i>6</i><span data-en="Paretos" data-es="Paretos">Paretos</span></li><li><i>7</i><span data-en="6M" data-es="6M">6M</span></li><li><i>8</i><span data-en="New categories" data-es="Categorías nuevas">New categories</span></li><li><i>9</i><span data-en="Export" data-es="Exporta">Export</span></li></ol>
+      <p class="rb-note" id="rb-msg" aria-live="polite"></p>
+    </div>
+    <div class="rb-main">
+      <div class="pn rb-file">
+        <div class="rb-ph"><div class="seg rb-tabs" role="tablist"><button type="button" class="on" id="rb-vr" data-v="raw"></button><button type="button" id="rb-vc" data-v="clean"></button></div><span class="rb-hint" id="rb-fh"></span></div>
+        <div class="rb-tscroll"><table id="rb-tab" class="rb-sheet"></table></div>
+      </div>
+      <div class="pn"><div class="rb-ph"><span class="rb-l" id="rb-pt"></span><span class="rb-kpi" id="rb-kpi"></span></div><svg id="rb-par" viewBox="0 0 560 300" role="img" aria-label="Pareto chart"></svg><p class="rb-cap" id="rb-vf"></p></div>
+    </div>
+    <div class="rb-two">
+      <div class="pn"><span class="rb-l" data-en="Weeks (Monday to Sunday)" data-es="Semanas (lunes a domingo)">Weeks (Monday to Sunday)</span><div id="rb-wk" class="rb-wk"></div></div>
+      <div class="pn"><span class="rb-l">6M</span><div id="rb-6m" class="rb-6m"></div></div>
+    </div>
+  </div>
+  <p class="rb-disc" data-en="Synthetic data: categories, counts and times are invented to show how the program works. They are not the plant&#x27;s data." data-es="Datos sintéticos: categorías, conteos y tiempos son inventados para mostrar cómo funciona el programa. No son datos de la planta.">Synthetic data: categories, counts and times are invented to show how the program works. They are not the plant's data.</p>
+</div></section>
+<!-- PROPOSAL -->
+<section id="proposal"><div class="wrap">
+  <div class="k" data-en="05 · Proposal" data-es="05 · Propuesta">05 · Proposal</div>
+  <h2 data-en="From Pareto to action: a &lt;em&gt;continuous-improvement&lt;/em&gt; tracking system." data-es="Del Pareto a la acción: un sistema de seguimiento de &lt;em&gt;mejora continua.&lt;/em&gt;">From Pareto to action: a <em>continuous-improvement</em> tracking system.</h2>
+  <p class="lead" data-en="Our team&#x27;s proposal turns the analysis into a weekly habit. A dashboard shows downtime, lost output, the top failure and a traffic light per machine. An action tracker gives every corrective action an owner, a due date, a progress value and a status. A weekly meeting reviews the Pareto and the tracker, and any late action gets an explanation and a new date. It needs no new equipment or budget: Excel and the Python code are enough." data-es="La propuesta del equipo convierte el análisis en un hábito semanal. Un tablero muestra tiempo muerto, producción perdida, la falla principal y un semáforo por máquina. Un rastreador da a cada acción correctiva un responsable, una fecha, un avance y un estatus. Una junta semanal revisa el Pareto y el rastreador, y toda acción atrasada recibe una explicación y una nueva fecha. No necesita equipo ni presupuesto nuevo: bastan Excel y el código en Python.">Our team's proposal turns the analysis into a weekly habit. A dashboard shows downtime, lost output, the top failure and a traffic light per machine. An action tracker gives every corrective action an owner, a due date, a progress value and a status. A weekly meeting reviews the Pareto and the tracker, and any late action gets an explanation and a new date. It needs no new equipment or budget: Excel and the Python code are enough.</p>
+  <div class="pn rb-trk rv" id="trk">
+    <div class="rb-ph"><span class="rb-l" data-en="Corrective-action tracker · try it" data-es="Rastreador de acciones correctivas · pruébalo">Corrective-action tracker · try it</span><span class="rb-week" id="trk-w"></span></div>
+    <div class="rb-tscroll"><table class="rb-tt" id="trk-t"></table></div>
+    <div class="rb-act"><button class="btn go" type="button" id="trk-next"></button><button class="btn" type="button" id="trk-reset"></button></div>
+    <p class="rb-note" id="trk-msg"></p>
+  </div>
+  <p class="rb-disc" data-en="The three actions come from the top of the Pareto in the demo above. Owners are roles, not people. Click a progress value to update it, then hold the weekly meeting." data-es="Las tres acciones salen de lo más alto del Pareto de la demo de arriba. Los responsables son puestos, no personas. Da clic en un avance para actualizarlo y luego haz la junta semanal.">The three actions come from the top of the Pareto in the demo above. Owners are roles, not people. Click a progress value to update it, then hold the weekly meeting.</p>
+</div></section>
+<!-- ROLE -->
+<section id="role"><div class="wrap role">
+  <div>
+    <div class="k" data-en="06 · My role" data-es="06 · Mi rol">06 · My role</div>
+    <h2 data-en="I built the &lt;em&gt;analysis engine.&lt;/em&gt;" data-es="Construí el &lt;em&gt;motor de análisis.&lt;/em&gt;">I built the <em>analysis engine.</em></h2>
+    <ul>
+      <li data-en="&lt;b&gt;Automated stoppage analysis in Python.&lt;/b&gt; A Colab program that reads the log as it comes, cleans it, builds a Monday-to-Sunday calendar and generates weekly and monthly Paretos by count and by downtime, 6M, shift, product and format views, and an Excel file with every table." data-es="&lt;b&gt;Análisis automático de paros en Python.&lt;/b&gt; Un programa en Colab que lee el registro tal como llega, lo limpia, arma un calendario de lunes a domingo y genera Paretos semanales y mensuales por frecuencia y tiempo, vistas por 6M, turno, producto y formato, y un Excel con todas las tablas."><b>Automated stoppage analysis in Python.</b> A Colab program that reads the log as it comes, cleans it, builds a Monday-to-Sunday calendar and generates weekly and monthly Paretos by count and by downtime, 6M, shift, product and format views, and an Excel file with every table.</li>
+      <li data-en="&lt;b&gt;Data analysis for the diagnosis.&lt;/b&gt; The monthly views and Paretos that backed our 6M analysis and showed where the lost time concentrates." data-es="&lt;b&gt;Análisis de datos para el diagnóstico.&lt;/b&gt; Las vistas mensuales y los Paretos que respaldaron nuestro análisis 6M y mostraron dónde se concentra el tiempo perdido."><b>Data analysis for the diagnosis.</b> The monthly views and Paretos that backed our 6M analysis and showed where the lost time concentrates.</li>
+      <li data-en="&lt;b&gt;Built to last.&lt;/b&gt; New failure types, subcategories or months are detected automatically, so the plant can run it every month without touching the code." data-es="&lt;b&gt;Hecho para durar.&lt;/b&gt; Las fallas, subcategorías o meses nuevos se detectan solos, así que la planta puede correrlo cada mes sin tocar el código."><b>Built to last.</b> New failure types, subcategories or months are detected automatically, so the plant can run it every month without touching the code.</li>
+      <li data-en="&lt;b&gt;Team work.&lt;/b&gt; Documented ideas in the participatory session and supported the other deliverables." data-es="&lt;b&gt;Trabajo en equipo.&lt;/b&gt; Documenté ideas en la sesión participativa y apoyé los demás entregables."><b>Team work.</b> Documented ideas in the participatory session and supported the other deliverables.</li>
+    </ul>
+  </div>
+  <div>
+    <div class="k" data-en="What I learned" data-es="Lo que aprendí">What I learned</div>
+    <div class="rb-learn">
+      <div class="card rv"><h3 data-en="Competitiveness without big budgets" data-es="Competitividad sin grandes presupuestos">Competitiveness without big budgets</h3><p data-en="Improving does not always need new technology. Often it means turning the information you already have into structured action." data-es="Mejorar no siempre necesita tecnología nueva. Muchas veces significa convertir la información que ya tienes en acción estructurada.">Improving does not always need new technology. Often it means turning the information you already have into structured action.</p></div>
+      <div class="card rv"><h3 data-en="The bottleneck was follow-up" data-es="El cuello de botella era el seguimiento">The bottleneck was follow-up</h3><p data-en="The problem was not only technical. Stoppages were being recorded; what was missing was a loop of owners, deadlines and active monitoring." data-es="El problema no era solo técnico. Los paros se registraban; faltaba un ciclo de responsables, fechas y monitoreo activo.">The problem was not only technical. Stoppages were being recorded; what was missing was a loop of owners, deadlines and active monitoring.</p></div>
+      <div class="card rv"><h3 data-en="Ask before you build" data-es="Pregunta antes de construir">Ask before you build</h3><p data-en="The participatory session confirmed the proposal with the people who live the problem every day, and made it better." data-es="La sesión participativa confirmó la propuesta con quienes viven el problema todos los días, y la mejoró.">The participatory session confirmed the proposal with the people who live the problem every day, and made it better.</p></div>
+    </div>
+  </div>
+</div></section>
+</main>
+<footer class="wrap foot">
+  <span data-en="Academic project · Tecnológico de Monterrey · Organizational Competitiveness Evaluation · 2026 · No confidential company data included. Demo data is synthetic." data-es="Proyecto académico · Tecnológico de Monterrey · Evaluación de la Competitividad Organizacional · 2026 · No incluye datos confidenciales de la empresa. Los datos de la demo son sintéticos.">Academic project · Tecnológico de Monterrey · Organizational Competitiveness Evaluation · 2026 · No confidential company data included. Demo data is synthetic.</span>
+  <a href="/#projects" data-en="← Back to all projects" data-es="← Volver a todos los proyectos">← Back to all projects</a>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement,lb=document.getElementById("lng");
+  function ES(){return root.lang==="es";}
+  function L(en,es){return ES()?es:en}
+  function setLang(l){root.lang=l;document.querySelectorAll("[data-en]").forEach(function(e){var v=e.getAttribute("data-"+l);if(v!==null)e.innerHTML=v;});
+    lb.setAttribute("aria-label",l==="es"?"Switch to English":"Cambiar a español");if(window.__idxLang)window.__idxLang(l);
+    document.title=l==="es"?"Cervecería Rrëy · Del registro de paros a decisiones · José Rodrigo Ramos":"Cervecería Rrëy · From stoppage log to decisions · José Rodrigo Ramos";
+    thmLbl();if(window.__rbRefresh)window.__rbRefresh();if(window.__trkRefresh)window.__trkRefresh();}
+  lb.addEventListener("click",function(){var l=ES()?"en":"es";setLang(l);try{localStorage.setItem("lang",l)}catch(e){}});
+  document.getElementById("thm").addEventListener("click",function(){var t=root.getAttribute("data-theme")==="light"?"dark":"light";root.setAttribute("data-theme",t);try{localStorage.setItem("theme",t)}catch(e){}thmLbl();});
+  function thmLbl(){var es=ES(),d=root.getAttribute("data-theme")!=="light";document.getElementById("thm").setAttribute("aria-label",d?(es?"Cambiar a modo claro":"Switch to light mode"):(es?"Cambiar a modo oscuro":"Switch to dark mode"));}
+  /* reveal */
+  if("IntersectionObserver" in window){var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");ro.unobserve(e.target);}});},{rootMargin:"0px 0px 15% 0px"});
+    document.querySelectorAll(".rv").forEach(function(el){ro.observe(el);});
+    /* pause the hero scene when it is off screen */
+    var hero=document.querySelector(".hero");new IntersectionObserver(function(es){es.forEach(function(e){hero.classList.toggle("off",!e.isIntersecting)})},{rootMargin:"120px"}).observe(hero);}
+  else document.querySelectorAll(".rv").forEach(function(el){el.classList.add("in");});
+
+  /* ================= DEMO: same logic as the Python program, synthetic data ================= */
+  /* categories (synthetic) with their 6M class and typical minutes */
+  var CAT={lab:["Labeler adjustment","Ajuste de etiquetadora","Machine",9],chg:["Format change (SKU)","Cambio de formato (SKU)","Method",22],fil:["Filler valve","Válvula de llenado","Machine",11],
+    mat:["Material shortage","Falta de material","Material",18],cap:["Capper jam","Atasco en taponadora","Machine",14],cod:["Coder fault","Falla de codificadora","Machine",8],
+    stu:["Late start-up","Arranque tardío","Method",16],co2:["CO₂ tank change","Cambio de tanque de CO₂","Method",7],gls:["Broken glass","Vidrio roto","Material",12],pwr:["Power outage","Apagón","Environment",25],
+    rin:["Rinser adjustment","Ajuste de enjuagadora","Machine",10],cmp:["Compressor fault","Falla de compresor","Machine",20]};
+  var M6={Machine:["Machine","Máquina"],Method:["Method","Método"],Material:["Material","Material"],Manpower:["Manpower","Mano de obra"],Measurement:["Measurement","Medición"],Environment:["Environment","Entorno"]};
+  var MONTHS=[{m:6,en:"June 2026",es:"Junio 2026",w:{lab:10,fil:7,chg:5,mat:3,cap:2,cod:2,stu:1,co2:1,gls:1,pwr:1}},
+              {m:7,en:"July 2026",es:"Julio 2026",w:{chg:12,lab:8,mat:7,fil:4,stu:3,cap:2,cod:2,co2:1,gls:1,rin:1}},
+              {m:8,en:"August 2026",es:"Agosto 2026",w:{fil:11,chg:7,lab:6,cap:4,mat:3,rin:2,cod:2,stu:1,co2:1,pwr:1}}];
+  var seed=7;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+  function gen(mo,extra){seed=97+mo.m*13;var rows=[],w=Object.assign({},mo.w);if(extra)w.cmp=4;
+    Object.keys(w).forEach(function(k){for(var i=0;i<w[k];i++){var d;do{d=1+Math.floor(rnd()*30)}while(new Date(2026,mo.m-1,d).getMonth()!==mo.m-1||new Date(2026,mo.m-1,d).getDay()===0);
+      var mins=Math.max(3,Math.round(CAT[k][3]*(0.45+rnd()*1.2)*2)/2);rows.push({d:new Date(2026,mo.m-1,d),k:k,min:mins,nw:k==="cmp"})}});
+    rows.sort(function(a,b){return a.d-b.d});return rows}
+  /* Monday-to-Sunday calendar for 2026 (week 1 starts on the Monday of the week that contains Jan 1) */
+  var J1=new Date(2026,0,1),MON0=new Date(2026,0,1-((J1.getDay()+6)%7));
+  function weekOf(d){return 1+Math.floor((d-MON0)/864e5/7)}
+  function wkRange(n){var a=new Date(MON0.getTime()+(n-1)*7*864e5),b=new Date(a.getTime()+6*864e5);function f(x){return ("0"+x.getDate()).slice(-2)+"/"+("0"+(x.getMonth()+1)).slice(-2)}return f(a)+"–"+f(b)}
+  var mi=1,metric="n",extra=false,ran=false,rows=gen(MONTHS[mi],false),known={};
+  var $=function(id){return document.getElementById(id)};
+  var selM=$("rb-m");
+  function fillM(){selM.innerHTML=MONTHS.map(function(m,i){return "<option value='"+i+"'"+(i===mi?" selected":"")+">"+L(m.en,m.es)+"</option>"}).join("")}
+  function pareto(){var agg={};rows.forEach(function(r){agg[r.k]=agg[r.k]||{n:0,t:0};agg[r.k].n++;agg[r.k].t+=r.min});
+    var arr=Object.keys(agg).map(function(k){return {k:k,n:agg[k].n,t:agg[k].t}});arr.sort(function(a,b){return b[metric]-a[metric]||b.n-a.n});
+    var tot=arr.reduce(function(s,a){return s+a[metric]},0),c=0,vf=true;arr.forEach(function(a){c+=a[metric];a.pc=c/tot*100;a.vf=vf;if(a.pc>=80)vf=false});return {arr:arr,tot:tot}}
+  var SV="http://www.w3.org/2000/svg";
+  function el(n,a,t){var e=document.createElementNS(SV,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function drawPareto(){var svg=$("rb-par");svg.innerHTML="";var P=pareto(),arr=P.arr,W=560,H=300,x0=70,x1=520,y0=20,y1=210;
+    var mx=arr.length?arr[0][metric]:1,bw=(x1-x0)/Math.max(arr.length,1);
+    svg.appendChild(el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"ax"}));svg.appendChild(el("line",{x1:x0,y1:y0,x2:x0,y2:y1,class:"ax"}));svg.appendChild(el("line",{x1:x1,y1:y0,x2:x1,y2:y1,class:"ax"}));
+    var y80=y1-(y1-y0)*.8;svg.appendChild(el("line",{x1:x0,y1:y80,x2:x1,y2:y80,class:"l80"}));svg.appendChild(el("text",{x:x1+4,y:y80+4,class:"tk"},"80%"));
+    [0,.5,1].forEach(function(f){svg.appendChild(el("text",{x:x0-6,y:y1-(y1-y0)*f+4,class:"tk","text-anchor":"end"},Math.round(mx*f)))});
+    var pts=[];arr.forEach(function(a,i){var h=ran?(a[metric]/mx)*(y1-y0):0,x=x0+i*bw+bw*.15;
+      svg.appendChild(el("rect",{x:x,y:y1-h,width:bw*.7,height:h,rx:3,class:"bar "+(a.vf?"vf":"tr")}));
+      if(a.k==="cmp"&&ran)svg.appendChild(el("rect",{x:x-3,y:y1-h-3,width:bw*.7+6,height:h+6,rx:4,class:"nw"}));
+      var lab=L(CAT[a.k][0],CAT[a.k][1]);var t=el("text",{x:0,y:0,class:"tx","text-anchor":"end",transform:"translate("+(x+bw*.35)+" "+(y1+10)+") rotate(-38)"},lab.length>16?lab.slice(0,15)+"…":lab);svg.appendChild(t);
+      pts.push((x+bw*.35).toFixed(1)+","+(y1-(y1-y0)*a.pc/100).toFixed(1))});
+    if(ran&&pts.length){svg.appendChild(el("polyline",{points:pts.join(" "),class:"cum"}));pts.forEach(function(p){var q=p.split(",");svg.appendChild(el("circle",{cx:q[0],cy:q[1],r:3,class:"cd"}))})}
+    $("rb-pt").textContent=L("Pareto · ","Pareto · ")+L(MONTHS[mi].en,MONTHS[mi].es)+" · "+(metric==="n"?L("by frequency","por frecuencia"):L("by downtime","por tiempo de paro"));
+    var tm=rows.reduce(function(s,r){return s+r.min},0);
+    $("rb-kpi").innerHTML=ran?(L("<b>","<b>")+rows.length+"</b> "+L("stoppages","paros")+" · <b>"+(tm/60).toFixed(1)+" h</b> "+L("downtime","de paro")):L("Press “Run analysis”","Presiona “Correr análisis”");
+    var vf=arr.filter(function(a){return a.vf});
+    $("rb-vf").innerHTML=ran?L("<b>"+vf.length+" of "+arr.length+"</b> causes explain 80% of the "+(metric==="n"?"stoppages":"lost time")+". Compare both views: the order changes.","<b>"+vf.length+" de "+arr.length+"</b> causas explican el 80% "+(metric==="n"?"de los paros":"del tiempo perdido")+". Compara las dos vistas: el orden cambia."):"";
+    window.__rbTop=arr.slice(0,3).map(function(a){return a.k});
+    drawSide()}
+  function drawSide(){var wk={};rows.forEach(function(r){var w=weekOf(r.d);wk[w]=(wk[w]||0)+(metric==="n"?1:r.min)});var ks=Object.keys(wk).map(Number).sort(function(a,b){return a-b}),mx=Math.max.apply(null,ks.map(function(k){return wk[k]}).concat([1]));
+    $("rb-wk").innerHTML=ks.map(function(k){return "<div><span>"+L("Wk ","Sem ")+("0"+k).slice(-2)+" · "+wkRange(k)+"</span><i style='width:"+(ran?wk[k]/mx*100:0)+"%'></i><span>"+(ran?wk[k]:"–")+"</span></div>"}).join("");
+    var m={};rows.forEach(function(r){var c=CAT[r.k][2];m[c]=(m[c]||0)+(metric==="n"?1:r.min)});var ord=Object.keys(M6).map(function(k){return [k,m[k]||0]}).sort(function(a,b){return b[1]-a[1]}),tot=ord.reduce(function(s,a){return s+a[1]},0)||1;
+    $("rb-6m").innerHTML=ord.map(function(a,i){var p=a[1]/tot*100;return "<div class='"+(i===0&&a[1]>0?"rb-top":"")+"'><span>"+L(M6[a[0]][0],M6[a[0]][1])+"</span><i style='width:"+(ran?p:0)+"%'></i><span>"+(ran?Math.round(p)+"%":"–")+"</span></div>"}).join("")}
+  var view="raw";
+  function p2(n){return ("0"+n).slice(-2)}
+  function rawDate(d,i){var m=i%3;return m===0?p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear():m===1?d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()):d.getDate()+"/"+(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2)}
+  function rawMin(v,i){if(i%5===3)return "";var s=String(v);return (i%2===0)?s.replace(".",","):s}
+  function drawTable(){var last=rows.slice(-7),es=ES(),tab=$("rb-tab");
+    var H=["Fecha","Duración (min)","Categoría","6M"];
+    if(view==="raw"){
+      var h="<tr class='ttl'><td class='rn'>1</td><td colspan='4'>"+L("STOPPAGE LOG · LINE 1 (synthetic)","REGISTRO DE PAROS · LÍNEA 1 (sintético)")+"</td></tr><tr class='ttl'><td class='rn'>2</td><td colspan='4'>&nbsp;</td></tr>";
+      h+="<tr class='"+(ran?"hdr":"")+"'><td class='rn'>3</td>"+["Fecha","Duración  (min)"," Categoria","6M"].map(function(x){return "<th>"+x+"</th>"}).join("")+"</tr>";
+      h+=last.map(function(r,i){var rd=rawDate(r.d,i),rm=rawMin(r.min,i),cat=L(CAT[r.k][0],CAT[r.k][1]),sm=i%4===2?"":L(M6[CAT[r.k][2]][0],M6[CAT[r.k][2]][1]);
+        return "<tr class='"+(r.nw?"newrow":"")+"'><td class='rn'>"+(i+4)+"</td><td class='"+(i%3!==0?"bad":"")+"'>"+rd+"</td><td class='"+(rm===""||rm.indexOf(",")>-1?"bad":"")+"'>"+rm+"</td><td class='"+(i%3===1?"bad":"")+"'>"+(i%3===1?"&nbsp;&nbsp;"+cat+"&nbsp;":cat)+"</td><td class='"+(sm===""?"bad":"")+"'>"+sm+"</td></tr>"}).join("");
+      tab.innerHTML=h;$("rb-fh").textContent=L("Title rows, mixed date formats, decimal commas, blanks and extra spaces.","Filas de título, fechas en varios formatos, decimales con coma, vacíos y espacios de más.");
+    }else{
+      var h2="<tr><td class='rn'></td>"+[L("Date","Fecha"),L("Week","Semana"),L("Downtime (min)","Paro (min)"),L("Category","Categoría"),"6M"].map(function(x){return "<th>"+x+"</th>"}).join("")+"</tr>";
+      h2+=last.map(function(r,i){var rm=rawMin(r.min,i),sm=i%4===2,v=rm===""?0:r.min;
+        return "<tr class='"+(r.nw?"newrow":"")+"'><td class='rn'>"+(i+1)+"</td><td class='"+(i%3!==0?"fx":"")+"'>"+p2(r.d.getDate())+"/"+p2(r.d.getMonth()+1)+"/"+r.d.getFullYear()+"</td><td>"+L("Wk ","Sem ")+p2(weekOf(r.d))+"</td><td class='"+(rm===""||rm.indexOf(",")>-1?"fx":"")+"'>"+v.toFixed(1)+"</td><td class='"+(i%3===1?"fx":"")+"'>"+L(CAT[r.k][0],CAT[r.k][1])+"</td><td class='"+(sm?"fx":"")+"'>"+(sm?L("Not recorded","Sin registrar"):L(M6[CAT[r.k][2]][0],M6[CAT[r.k][2]][1]))+"</td></tr>"}).join("");
+      tab.innerHTML=h2;$("rb-fh").textContent=L("Header found in row 3, dates parsed day-first, decimals fixed, blanks filled, spaces trimmed, week assigned.","Encabezados en la fila 3, fechas leídas día-mes, decimales corregidos, vacíos llenados, espacios quitados y semana asignada.");
+    }
+    $("rb-vr").textContent=L("Raw file","Archivo crudo");$("rb-vc").textContent=L("After cleaning","Ya limpio");
+    $("rb-vr").classList.toggle("on",view==="raw");$("rb-vc").classList.toggle("on",view==="clean");}
+  [$("rb-vr"),$("rb-vc")].forEach(function(b){b.addEventListener("click",function(){view=b.dataset.v;drawTable()})});
+  var msgKey="";function msg(k){msgKey=k;var t={"":["",""],ran:["Report ready: the file was cleaned and every Pareto, week and 6M table was built. Same result every month, no manual work.","Reporte listo: el archivo se limpió y se armaron todos los Paretos, semanas y tablas 6M. Mismo resultado cada mes, sin trabajo manual."],
+     newc:["New category detected automatically: <b>Compressor fault</b>. The code did not change.","Categoría nueva detectada automáticamente: <b>Falla de compresor</b>. El código no cambió."],
+     added:["4 rows with a failure type the program has never seen were added to the log. Run the analysis again.","Se agregaron al registro 4 filas con un tipo de falla que el programa nunca había visto. Corre el análisis otra vez."]}[k];$("rb-msg").innerHTML=L(t[0],t[1])}
+  function labels(){$("rb-kn").textContent=L("Frequency","Frecuencia");$("rb-kt").textContent=L("Downtime","Tiempo de paro");$("rb-run").textContent=L("Run analysis","Correr análisis");
+    $("rb-new").textContent=extra?L("Remove new failure","Quitar falla nueva"):L("Add a new failure type","Agregar un tipo de falla nuevo");$("rb-csv").textContent=L("Export summary (CSV)","Exportar resumen (CSV)")}
+  var steps=[].slice.call(document.querySelectorAll("#rb-pipe li")),busy=false,timer=0;
+  function run(){if(busy)return;busy=true;ran=false;steps.forEach(function(s){s.className=""});drawPareto();var i=0;
+    view="raw";drawTable();(function nx(){if(i>0)steps[i-1].className="done";if(i===3){view="clean";drawTable()}if(i<steps.length){steps[i].className="now";i++;timer=setTimeout(nx,document.hidden?0:170)}else{ran=true;busy=false;drawPareto();
+      var hasNew=rows.some(function(r){return r.k==="cmp"});msg(hasNew&&!known[mi+"cmp"]?"newc":"ran");if(hasNew)known[mi+"cmp"]=1;if(window.__trkSync)window.__trkSync()}})()}
+  $("rb-run").addEventListener("click",run);
+  $("rb-new").addEventListener("click",function(){extra=!extra;rows=gen(MONTHS[mi],extra);known={};ran=false;view="raw";steps.forEach(function(s){s.className=""});labels();drawTable();drawPareto();msg(extra?"added":"")});
+  selM.addEventListener("change",function(){mi=+selM.value;rows=gen(MONTHS[mi],extra);ran=false;view="raw";steps.forEach(function(s){s.className=""});drawTable();drawPareto();msg("")});
+  [$("rb-kn"),$("rb-kt")].forEach(function(b){b.addEventListener("click",function(){metric=b.dataset.k;$("rb-kn").classList.toggle("on",metric==="n");$("rb-kt").classList.toggle("on",metric==="t");drawPareto()})});
+  $("rb-csv").addEventListener("click",function(){var P=pareto(),lines=[[L("Category","Categoria"),"6M",L("Stoppages","Paros"),L("Downtime (min)","Tiempo de paro (min)"),L("Cumulative %","% acumulado")].join(",")];
+    P.arr.forEach(function(a){lines.push(['"'+L(CAT[a.k][0],CAT[a.k][1])+'"',L(M6[CAT[a.k][2]][0],M6[CAT[a.k][2]][1]),a.n,a.t,a.pc.toFixed(1)].join(","))});
+    var b=new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="pareto_synthetic_"+MONTHS[mi].m+"_2026.csv";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},500)});
+  window.__rbRefresh=function(){fillM();labels();drawTable();drawPareto();msg(msgKey)};
+
+  /* ================= TRACKER ================= */
+  var ACT={lab:["Standard set-up sheet for the labeler","Hoja estándar de ajuste de etiquetadora"],chg:["SMED study for format changes","Estudio SMED para cambios de formato"],fil:["Weekly filler-valve inspection","Inspección semanal de válvulas de llenado"],
+    mat:["Material check before each shift","Revisión de material antes de cada turno"],cap:["Capper preventive maintenance plan","Plan de mantenimiento preventivo de taponadora"],cod:["Coder cleaning routine","Rutina de limpieza de codificadora"],
+    stu:["Start-up checklist","Checklist de arranque"],co2:["CO₂ change between batches","Cambio de CO₂ entre lotes"],gls:["Glass handling standard","Estándar de manejo de vidrio"],pwr:["Backup plan for outages","Plan de respaldo ante apagones"],rin:["Rinser set-up standard","Estándar de ajuste de enjuagadora"],cmp:["Compressor maintenance","Mantenimiento de compresor"]};
+  var OWN=[["Maintenance lead","Líder de mantenimiento"],["Production supervisor","Supervisor de producción"],["Quality lead","Líder de calidad"]];
+  var DUE=[3,2,4],week=0,prog=[0,0,0],keys=null,tmsg="";
+  function status(i){var p=prog[i],exp=Math.min(100,Math.round(week/DUE[i]*100));if(p>=100)return "done";if(week>DUE[i])return "late";if(p>=exp)return "ok";if(p>=exp-25)return "risk";return "late"}
+  var SN={ok:["On track","En tiempo"],risk:["At risk","En riesgo"],late:["Late","Atrasado"],done:["Done","Completado"]};
+  function drawT(){keys=keys||(window.__rbTop||["chg","lab","mat"]);
+    $("trk-w").textContent=L("Week ","Semana ")+week;
+    $("trk-t").innerHTML="<tr><th>"+L("Corrective action","Acción correctiva")+"</th><th>"+L("Owner","Responsable")+"</th><th>"+L("Due","Fecha")+"</th><th>"+L("Progress","Avance")+"</th><th>"+L("Status","Estatus")+"</th></tr>"+
+      keys.map(function(k,i){var s=status(i);return "<tr><td>"+L(ACT[k][0],ACT[k][1])+"</td><td>"+L(OWN[i][0],OWN[i][1])+"</td><td>"+L("Week ","Semana ")+DUE[i]+"</td><td><div class='rb-pg'>"+[0,25,50,75,100].map(function(v){return "<button type='button' class='rb-pc"+(prog[i]===v?" on":"")+"' data-i='"+i+"' data-v='"+v+"' aria-pressed='"+(prog[i]===v)+"'>"+v+"%</button>"}).join("")+"</div></td><td><span class='rb-st "+s+"'><i></i>"+L(SN[s][0],SN[s][1])+"</span></td></tr>"}).join("");
+    $("trk-next").textContent=L("Hold weekly meeting →","Hacer junta semanal →");$("trk-reset").textContent=L("Reset","Reiniciar");
+    var m={"":["",""],late:["A late action needs an explanation and a new date from its owner.","Una acción atrasada necesita una explicación y una nueva fecha de su responsable."],all:["All actions done. The next Pareto decides the next round.","Todas las acciones completadas. El siguiente Pareto decide la siguiente ronda."]}[tmsg];$("trk-msg").textContent=L(m[0],m[1])}
+  $("trk-t").addEventListener("click",function(e){var b=e.target.closest(".rb-pc");if(!b)return;prog[+b.dataset.i]=+b.dataset.v;tmsg=prog.every(function(p){return p>=100})?"all":"";drawT()});
+  $("trk-next").addEventListener("click",function(){week=Math.min(week+1,6);tmsg=[0,1,2].some(function(i){return status(i)==="late"})?"late":prog.every(function(p){return p>=100})?"all":"";drawT()});
+  $("trk-reset").addEventListener("click",function(){week=0;prog=[0,0,0];keys=window.__rbTop||keys;tmsg="";drawT()});
+  window.__trkSync=function(){if(week===0&&prog.every(function(p){return p===0})){keys=window.__rbTop;drawT()}};
+  window.__trkRefresh=drawT;
+  setLang(ES()?"es":"en");
+})();
+</script>
+<script>
+(function(){var box=document.getElementById("idx"),b=document.getElementById("idx-b"),p=document.getElementById("idx-p");
+  document.body.id=document.body.id||"top";
+  var items=[["#top","Top","Inicio"]];
+  [].forEach.call(document.querySelectorAll("main section[id]"),function(sec){var k=sec.querySelector(".k");if(k)items.push(["#"+sec.id,k.getAttribute("data-en"),k.getAttribute("data-es")]);});
+  items.forEach(function(x){var a=document.createElement("a");a.href=x[0];a.textContent=x[1];p.appendChild(a);});
+  var links=[].slice.call(p.querySelectorAll("a"));
+  window.__idxLang=function(l){links.forEach(function(a,i){a.textContent=items[i][l==="es"?2:1];});};
+  if(document.documentElement.lang==="es")window.__idxLang("es");
+  function set(o){box.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false");}
+  b.addEventListener("click",function(e){e.stopPropagation();set(!box.classList.contains("open"));});
+  links.forEach(function(a){a.addEventListener("click",function(){set(false);});});
+  document.addEventListener("click",function(e){if(!box.contains(e.target))set(false);});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&box.classList.contains("open")){set(false);b.focus();}});
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute("href"));});
+  var tops=[],last=-1,tk=0;function measure(){var sy=window.scrollY;tops=secs.map(function(s){return s?s.getBoundingClientRect().top+sy:0});}function spy(){tk=0;var y=window.scrollY+innerHeight*.35,cur=0;for(var i=1;i<tops.length;i++){if(tops[i]<=y)cur=i;}if(cur===last)return;last=cur;links.forEach(function(a,i){a.classList.toggle("cur",i===cur);});}function onScroll(){if(!tk){tk=1;setTimeout(spy,120);}}measure();addEventListener("resize",function(){measure();spy()});addEventListener("load",function(){measure();spy()});setTimeout(measure,1500);
+  addEventListener("scroll",onScroll,{passive:true});spy();})();
+</script>
+<script>(function(){var L=[].slice.call(document.querySelectorAll(".rv"));if(!L.length)return;var tk=0;function chk(){tk=0;var h=innerHeight*1.15;L=L.filter(function(e){if(e.classList.contains("in"))return false;if(e.getBoundingClientRect().top<h){e.classList.add("in");return false}return true});if(!L.length)removeEventListener("scroll",on)}function on(){if(!tk){tk=1;setTimeout(chk,100)}}addEventListener("scroll",on,{passive:true});addEventListener("hashchange",function(){setTimeout(chk,50)})})();</script>
+</body>
+</html>
