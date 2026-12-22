@@ -14,7 +14,7 @@ Interactive pages for industry projects developed with partner companies.
 | [Camera Quality Inspection with an Accessible Dashboard](https://ramosgarciajoserodrigo-lab.github.io/cinia/) | CINIA | Computer vision (OpenCV), MQTT, Node-RED dashboard configuration, accessibility |
 | [From Stoppage Log to Decisions](https://ramosgarciajoserodrigo-lab.github.io/cerveceria-rrey/) | Cervecería Rrëy | Python automation (pandas), Pareto analysis, 6M, continuous-improvement tracking |
 | [An Inventory You Can Read](https://ramosgarciajoserodrigo-lab.github.io/komatsu/) | Komatsu México | Python data preparation (pandas), data-quality audit, Power BI star model, k-means, intermittent-demand forecasting |
-| [Should It Open? A Feasibility Study](https://ramosgarciajoserodrigo-lab.github.io/estratelier/) | Estratelier | Market study (surveys, segmentation, competitor benchmark), technical study, NPV/IRR, scenarios and sensitivity |
+| [Should It Open? A Feasibility Study](https://ramosgarciajoserodrigo-lab.github.io/estratelier/) | Estratelier | Feasibility study explained with hypothetical numbers: market study, technical study, NPV/IRR, sensitivity simulator |
 
 All pages are academic work. They contain no confidential company data; examples use fictitious or synthetic data.
 
